@@ -29,6 +29,9 @@ public final class ModConfigSpec {
 
   /** 读取配置文件；不存在时写入默认值。 */
   public void load(Path file) {
+    for (ConfigValue<?> value : values) {
+      value.bind(this, file);
+    }
     Map<String, String> entries = new LinkedHashMap<>();
     try {
       if (Files.exists(file)) {
@@ -57,6 +60,15 @@ public final class ModConfigSpec {
       for (ConfigValue<?> value : values) {
         value.reset();
       }
+    }
+  }
+
+  /**  立即把当前值写回配置对应的文件。 */
+  public void saveTo(Path file) {
+    try {
+      write(file);
+    } catch (IOException e) {
+      throw new java.io.UncheckedIOException(e);
     }
   }
 
@@ -204,6 +216,28 @@ public final class ModConfigSpec {
       return defineList(String.join(".", key), defaultValue.get(), validator);
     }
 
+    /**  通用配置项定义，按默认值类型解析。 */
+    public <T> ConfigValue<T> define(List<String> key, java.util.function.Supplier<T> defaultSupplier, Predicate<Object> validator, Class<T> clazz) {
+      T def = defaultSupplier.get();
+      ConfigValue<T> value = new ConfigValue<>(String.join(".", key), def, comments, translationKey) {
+        @Override
+        @SuppressWarnings("unchecked")
+        protected T parseValue(String raw) {
+          Object d = defaultValue;
+          String trimmed = raw.trim();
+          if (d instanceof Boolean) return (T) Boolean.valueOf(trimmed);
+          if (d instanceof Integer) return (T) Integer.valueOf(trimmed);
+          if (d instanceof Double) return (T) Double.valueOf(trimmed);
+          if (d instanceof Float) return (T) Float.valueOf(trimmed);
+          if (d instanceof Long) return (T) Long.valueOf(trimmed);
+          if (d instanceof String) return (T) unquote(raw);
+          return (T) raw;
+        }
+      };
+      values.add(value);
+      return value;
+    }
+
     public ModConfigSpec build() {
       return new ModConfigSpec(values);
     }
@@ -224,10 +258,12 @@ public final class ModConfigSpec {
   /** 单个配置值。 */
   public static class ConfigValue<T> {
     private final String path;
-    private final T defaultValue;
+    protected final T defaultValue;
     private final List<String> comments;
     private final String translationKey;
     private T value;
+    private ModConfigSpec owner;
+    private Path file;
 
     ConfigValue(String path, T defaultValue, List<String> comments, String translationKey) {
       this.path = path;
@@ -291,6 +327,18 @@ public final class ModConfigSpec {
 
     void reset() {
       value = defaultValue;
+    }
+
+    void bind(ModConfigSpec owner, Path file) {
+      this.owner = owner;
+      this.file = file;
+    }
+
+    /**  把当前值写回配置文件。 */
+    public void save() {
+      if (owner != null && file != null) {
+        owner.saveTo(file);
+      }
     }
   }
 

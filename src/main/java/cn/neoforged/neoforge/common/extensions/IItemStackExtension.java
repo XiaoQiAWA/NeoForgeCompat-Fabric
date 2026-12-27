@@ -50,7 +50,7 @@ public interface IItemStackExtension {
   }
 
   /** 潜行时是否绕过方块使用（由物品决定）。 */
-  default boolean doesSneakBypassUse(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, Player player) {
+  default boolean doesSneakBypassUse(net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos, Player player) {
     return ((IItemExtension) self().getItem()).doesSneakBypassUse(self(), level, pos, player);
   }
 

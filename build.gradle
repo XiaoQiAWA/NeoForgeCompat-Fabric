@@ -1,5 +1,6 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
 }
 
 version = "${neoforgecompat_version}+${minecraft_version}"
@@ -75,6 +76,17 @@ java {
 jar {
     from('LICENSE') {
         rename { "${it}_NeoForgeCompat" }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            groupId = project.group
+            artifactId = 'NeoForgeCompat'
+            version = project.version
+        }
     }
 }
 

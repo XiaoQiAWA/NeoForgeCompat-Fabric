@@ -50,6 +50,9 @@
       "net/minecraft/world/level/block/Block": [
         "cn/neoforged/neoforge/common/extensions/IBlockExtension"
       ],
+      "net/minecraft/world/level/block/state/BlockState": [
+        "cn/neoforged/neoforge/common/extensions/IBlockStateExtension"
+      ],
       "net/minecraft/world/Container": [
         "cn/neoforged/neoforge/common/extensions/ContainerExtension"
       ],

@@ -199,8 +199,18 @@ public interface IItemExtension {
   }
 
   /** 潜行时是否绕过方块使用。 */
-  default boolean doesSneakBypassUse(ItemStack stack, Level level, net.minecraft.core.BlockPos pos, Player player) {
+  default boolean doesSneakBypassUse(ItemStack stack, net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos, Player player) {
     return false;
+  }
+
+  /**  掉落物每 tick 更新时调用；返回 true 跳过原版更新。 */
+  default boolean onEntityItemUpdate(ItemStack stack, net.minecraft.world.entity.item.ItemEntity entity) {
+    return false;
+  }
+
+  /**  能否装备到指定槽位。 */
+  default boolean canEquip(ItemStack stack, EquipmentSlot armorType, LivingEntity entity) {
+    return entity.isEquippableInSlot(stack, armorType);
   }
 
   /** 猪灵是否把该物品视为中立/货币（与原版金质装备一致）。 */

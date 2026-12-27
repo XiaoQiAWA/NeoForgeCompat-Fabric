@@ -76,6 +76,7 @@
     "LootPoolMixin",
     "LootTableMixin",
     "MappedRegistryMixin",
+    "MobMixin",
     "PendingRegistrationMixin",
     "PersistentEntitySectionManagerMixin",
     "PiglinAiMixin",
@@ -95,7 +96,9 @@
     "TeleportRandomlyConsumeEffectMixin",
     "ThrownEnderpearlMixin",
     "TagEntryMixin",
-    "TooltipContextMixin"
+    "TooltipContextMixin",
+    "VillagerMixin",
+    "WanderingTraderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

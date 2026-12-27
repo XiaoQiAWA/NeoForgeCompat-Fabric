@@ -85,3 +85,6 @@ accessible field net/minecraft/client/KeyMapping$Category SORT_ORDER Ljava/util/
 
 # 独立模型烘焙需要捕获原版模型烘焙器的内部实现类型
 accessible class net/minecraft/client/resources/model/ModelBakery$ModelBakerImpl
+#  扩展接口需要读取 FireBlock 的燃烧/引燃几率
+accessible method net/minecraft/world/level/block/FireBlock getBurnOdds (Lnet/minecraft/world/level/block/state/BlockState;)I
+accessible method net/minecraft/world/level/block/FireBlock getIgniteOdds (Lnet/minecraft/world/level/block/state/BlockState;)I

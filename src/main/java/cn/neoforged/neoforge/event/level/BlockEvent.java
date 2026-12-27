@@ -3,10 +3,13 @@ package cn.neoforged.neoforge.event.level;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import cn.neoforged.bus.api.Event;
 import cn.neoforged.bus.api.ICancellableEvent;
+import cn.neoforged.neoforge.common.ItemAbility;
 import org.jspecify.annotations.Nullable;
 
 /** NeoForge 兼容层：方块相关事件。 */
@@ -86,6 +89,61 @@ public abstract class BlockEvent extends Event {
     @Nullable
     public Entity getEntity() {
       return entity;
+    }
+
+    public BlockState getPlacedBlock() {
+      return blockSnapshot.getState();
+    }
+  }
+
+  /**  工具右键改变方块状态前触发，可取消或修改最终状态。 */
+  public static class BlockToolModificationEvent extends BlockEvent implements ICancellableEvent {
+    private final UseOnContext context;
+    private final ItemAbility itemAbility;
+    private final boolean simulate;
+    private BlockState state;
+
+    public BlockToolModificationEvent(BlockState originalState, UseOnContext context, ItemAbility itemAbility, boolean simulate) {
+      super(context.getLevel(), context.getClickedPos(), originalState);
+      this.context = context;
+      this.state = originalState;
+      this.itemAbility = itemAbility;
+      this.simulate = simulate;
+    }
+
+    @Nullable
+    public Player getPlayer() {
+      return this.context.getPlayer();
+    }
+
+    public ItemStack getHeldItemStack() {
+      return this.context.getItemInHand();
+    }
+
+    public ItemAbility getItemAbility() {
+      return this.itemAbility;
+    }
+
+    public boolean isSimulated() {
+      return this.simulate;
+    }
+
+    public UseOnContext getContext() {
+      return this.context;
+    }
+
+    public void setFinalState(@Nullable BlockState finalState) {
+      this.state = finalState;
+    }
+
+    @Nullable
+    public BlockState getFinalState() {
+      return this.state;
+    }
+
+    @Override
+    public BlockState getState() {
+      return this.state;
     }
   }
 }

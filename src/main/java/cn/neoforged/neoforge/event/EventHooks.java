@@ -201,4 +201,13 @@ public final class EventHooks {
     NeoForge.EVENT_BUS.post(event);
     return event.isCanceled();
   }
+/**  工具改造方块前广播 {@code BlockEvent.BlockToolModificationEvent}。 */
+  @Nullable
+  public static BlockState onToolUse(BlockState originalState, net.minecraft.world.item.context.UseOnContext context,
+                                     cn.neoforged.neoforge.common.ItemAbility itemAbility, boolean simulate) {
+    cn.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent event =
+        new cn.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent(originalState, context, itemAbility, simulate);
+    NeoForge.EVENT_BUS.post(event);
+    return event.isCanceled() ? null : event.getFinalState();
+  }
 }

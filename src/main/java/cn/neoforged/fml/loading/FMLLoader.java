@@ -1,5 +1,6 @@
 package cn.neoforged.fml.loading;
 
+import cn.neoforged.api.distmarker.Dist;
 import net.fabricmc.loader.api.FabricLoader;
 
 /** 兼容层：NeoForge 的加载器入口。 */
@@ -12,13 +13,18 @@ public final class FMLLoader {
     return CURRENT;
   }
 
+  /**  当前物理端。 */
+  public static Dist getDist() {
+    return FMLEnvironment.dist;
+  }
+
   /** 是否处于生产环境。 */
-  public boolean isProduction() {
+  public static boolean isProduction() {
     return !FabricLoader.getInstance().isDevelopmentEnvironment();
   }
 
   /** 是否处于开发环境。 */
-  public boolean isDevelopment() {
+  public static boolean isDevelopment() {
     return FabricLoader.getInstance().isDevelopmentEnvironment();
   }
 }

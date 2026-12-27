@@ -154,4 +154,13 @@ public final class CommonHooks {
   public static void onPlayerDestroyItem(Player player, ItemStack stack, net.minecraft.world.InteractionHand hand) {
     cn.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(player, stack, hand);
   }
+
+  /** 生物切换攻击目标前广播 {@code LivingChangeTargetEvent}。 */
+  public static cn.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent onLivingChangeTarget(
+      net.minecraft.world.entity.@Nullable LivingEntity entity, net.minecraft.world.entity.@Nullable LivingEntity newTarget,
+      cn.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.ILivingTargetType targetType) {
+    var event = new cn.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent(entity, newTarget, targetType);
+    cn.neoforged.neoforge.registries.NeoForgeRegistrationBridge.post(event);
+    return event;
+  }
 }

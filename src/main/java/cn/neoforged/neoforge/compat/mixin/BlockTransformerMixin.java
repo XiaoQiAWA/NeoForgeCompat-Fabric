@@ -77,13 +77,23 @@ public abstract class BlockTransformerMixin {
     Level level = context.getLevel();
     BlockPos pos = context.getClickedPos();
     BlockState state = level.getBlockState(pos);
+    //  先走兼容层的方块状态扩展：广播 BlockToolModificationEvent，再询问方块自身重写
+    for (ItemAbility action : actions) {
+      BlockState modified = ((cn.neoforged.neoforge.common.extensions.IBlockStateExtension) (Object) state)
+          .getToolModifiedState(context, action, false);
+      if (modified != null && modified != state) {
+        neocompat$applyTransform(level, pos, context, state, modified, action, player, stack);
+        cir.setReturnValue(InteractionResult.SUCCESS);
+        return;
+      }
+    }
     Method method = neocompat$toolModifiedState();
     if (method == null) {
       return;
     }
     for (ItemAbility action : actions) {
       BlockState modified = neocompat$invokeToolModifiedState(method, state.getBlock(), state, context, action);
-      if (modified != null) {
+      if (modified != null && modified != state) {
         neocompat$applyTransform(level, pos, context, state, modified, action, player, stack);
         cir.setReturnValue(InteractionResult.SUCCESS);
         return;
