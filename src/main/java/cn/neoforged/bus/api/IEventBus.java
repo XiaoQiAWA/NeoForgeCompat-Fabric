@@ -16,5 +16,11 @@ public interface IEventBus {
 
   void register(Object target);
 
+  /**
+   * NeoForge 兼容层：移除之前注册的监听器。
+   *  Zeta 的 ForgeZetaEventBus.unsubscribeMethod 会以 Consumer/所有者身份调用此方法。
+   */
+  void unregister(Object listener);
+
   <T extends Event> T post(T event);
 }

@@ -14,17 +14,17 @@ import org.jspecify.annotations.Nullable;
 
 /** NeoForge 兼容层：方块相关事件。 */
 public abstract class BlockEvent extends Event {
-  private final Level level;
+  private final net.minecraft.world.level.LevelAccessor level;
   private final BlockPos pos;
   private final BlockState state;
 
-  public BlockEvent(Level level, BlockPos pos, BlockState state) {
+  public BlockEvent(net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockState state) {
     this.level = level;
     this.pos = pos;
     this.state = state;
   }
 
-  public Level getLevel() {
+  public net.minecraft.world.level.LevelAccessor getLevel() {
     return level;
   }
 
@@ -64,26 +64,26 @@ public abstract class BlockEvent extends Event {
   }
 
   /** 实体放置方块时触发，可取消放置。 */
-  public static class EntityPlaceEvent extends Event implements ICancellableEvent {
+  public static class EntityPlaceEvent extends BlockEvent implements ICancellableEvent {
     private final cn.neoforged.neoforge.common.util.BlockSnapshot blockSnapshot;
-    private final net.minecraft.core.Direction direction;
+    private final BlockState placedBlock;
+    private final BlockState placedAgainst;
     @Nullable
     private final Entity entity;
 
     public EntityPlaceEvent(cn.neoforged.neoforge.common.util.BlockSnapshot blockSnapshot,
-                            net.minecraft.core.Direction direction,
+                            BlockState placedAgainst,
                             @Nullable Entity entity) {
-      this.blockSnapshot = blockSnapshot;
-      this.direction = direction;
+      super(blockSnapshot.getLevel(), blockSnapshot.getPos(),
+          !(entity instanceof Player) ? blockSnapshot.getState() : blockSnapshot.getCurrentState());
       this.entity = entity;
+      this.blockSnapshot = blockSnapshot;
+      this.placedBlock = !(entity instanceof Player) ? blockSnapshot.getState() : blockSnapshot.getCurrentState();
+      this.placedAgainst = placedAgainst;
     }
 
     public cn.neoforged.neoforge.common.util.BlockSnapshot getBlockSnapshot() {
       return blockSnapshot;
-    }
-
-    public net.minecraft.core.Direction getFace() {
-      return direction;
     }
 
     @Nullable
@@ -92,7 +92,26 @@ public abstract class BlockEvent extends Event {
     }
 
     public BlockState getPlacedBlock() {
-      return blockSnapshot.getState();
+      return placedBlock;
+    }
+
+    public BlockState getPlacedAgainst() {
+      return placedAgainst;
+    }
+  }
+
+  /**  单次放置触发多个方块时的事件，与 NeoForge 的 EntityMultiPlaceEvent 对齐。 */
+  public static class EntityMultiPlaceEvent extends EntityPlaceEvent implements ICancellableEvent {
+    private final java.util.List<cn.neoforged.neoforge.common.util.BlockSnapshot> blockSnapshots;
+
+    public EntityMultiPlaceEvent(java.util.List<cn.neoforged.neoforge.common.util.BlockSnapshot> blockSnapshots,
+                                 BlockState placedAgainst, @Nullable Entity entity) {
+      super(blockSnapshots.get(0), placedAgainst, entity);
+      this.blockSnapshots = com.google.common.collect.ImmutableList.copyOf(blockSnapshots);
+    }
+
+    public java.util.List<cn.neoforged.neoforge.common.util.BlockSnapshot> getReplacedBlockSnapshots() {
+      return blockSnapshots;
     }
   }
 

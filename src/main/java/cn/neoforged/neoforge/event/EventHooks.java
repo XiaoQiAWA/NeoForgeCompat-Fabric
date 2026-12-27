@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
@@ -195,9 +196,11 @@ public final class EventHooks {
   }
 
   /** 生物放置方块前的事件，返回 {@code true} 表示取消放置。 */
-  public static boolean onBlockPlace(LivingEntity entity, BlockSnapshot blockSnapshot, Direction direction) {
+  public static boolean onBlockPlace(Entity entity, BlockSnapshot blockSnapshot, Direction direction) {
+    BlockState placedAgainst = blockSnapshot.getLevel() == null ? Blocks.AIR.defaultBlockState()
+        : blockSnapshot.getLevel().getBlockState(blockSnapshot.getPos().relative(direction.getOpposite()));
     cn.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event =
-      new cn.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent(blockSnapshot, direction, entity);
+      new cn.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent(blockSnapshot, placedAgainst, entity);
     NeoForge.EVENT_BUS.post(event);
     return event.isCanceled();
   }
@@ -209,5 +212,51 @@ public final class EventHooks {
         new cn.neoforged.neoforge.event.level.BlockEvent.BlockToolModificationEvent(originalState, context, itemAbility, simulate);
     NeoForge.EVENT_BUS.post(event);
     return event.isCanceled() ? null : event.getFinalState();
+  }
+
+  /**  骨粉使用前广播 {@code BonemealEvent}。 */
+  public static cn.neoforged.neoforge.event.entity.player.BonemealEvent fireBonemealEvent(
+      @Nullable Player player, Level level, BlockPos pos, BlockState state,
+      net.minecraft.world.level.block.BonemealSource source, ItemStack stack) {
+    var event = new cn.neoforged.neoforge.event.entity.player.BonemealEvent(player, level, pos, state, source, stack);
+    NeoForge.EVENT_BUS.post(event);
+    return event;
+  }
+
+  /**  掉落物拾取前广播 {@code ItemEntityPickupEvent.Pre}。 */
+  public static cn.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre fireItemPickupPre(
+      net.minecraft.world.entity.item.ItemEntity itemEntity, Player player) {
+    var event = new cn.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre(player, itemEntity);
+    NeoForge.EVENT_BUS.post(event);
+    return event;
+  }
+
+  /**  掉落物拾取后广播 {@code ItemEntityPickupEvent.Post}。 */
+  public static void fireItemPickupPost(net.minecraft.world.entity.item.ItemEntity itemEntity, Player player, ItemStack originalCopy) {
+    NeoForge.EVENT_BUS.post(new cn.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post(player, itemEntity, originalCopy));
+  }
+
+  /**  动物驯服前广播可取消的 {@code AnimalTameEvent}；返回 true 表示取消。 */
+  public static boolean onAnimalTame(net.minecraft.world.entity.animal.Animal animal, Player tamer) {
+    return NeoForge.EVENT_BUS.post(new cn.neoforged.neoforge.event.entity.living.AnimalTameEvent(animal, tamer)).isCanceled();
+  }
+
+  /**  生物破坏行为判定，广播 {@code EntityMobGriefingEvent}。 */
+  public static boolean canEntityGrief(ServerLevel level, @Nullable Entity entity) {
+    if (entity == null) {
+      return level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING);
+    }
+    return NeoForge.EVENT_BUS.post(new cn.neoforged.neoforge.event.entity.EntityMobGriefingEvent(level, entity)).canGrief();
+  }
+
+  /**  生物转换前广播可取消的 {@code LivingConversionEvent.Pre}。 */
+  public static boolean canLivingConvert(LivingEntity entity, net.minecraft.world.entity.EntityType<? extends LivingEntity> outcome,
+                                         java.util.function.Consumer<Integer> timer) {
+    return !NeoForge.EVENT_BUS.post(new cn.neoforged.neoforge.event.entity.living.LivingConversionEvent.Pre(entity, outcome, timer)).isCanceled();
+  }
+
+  /**  生物转换完成后广播 {@code LivingConversionEvent.Post}。 */
+  public static void onLivingConvert(LivingEntity entity, LivingEntity outcome) {
+    NeoForge.EVENT_BUS.post(new cn.neoforged.neoforge.event.entity.living.LivingConversionEvent.Post(entity, outcome));
   }
 }

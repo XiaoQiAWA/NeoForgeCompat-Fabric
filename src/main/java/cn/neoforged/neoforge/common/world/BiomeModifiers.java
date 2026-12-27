@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import cn.neoforged.neoforge.common.NeoForgeMod;
 
 /**
- * NeoForge 兼容层：内置生物群系修改器。
+ *  NeoForge 兼容层：内置生物群系修改器。
  */
 public final class BiomeModifiers {
   private BiomeModifiers() {

@@ -39,7 +39,7 @@ public class EventBus implements IEventBus {
   private <T extends Event> void addUntyped(EventPriority priority, boolean receiveCancelled, Consumer<T> consumer) {
     java.util.Set<Class<?>> accepted = java.util.concurrent.ConcurrentHashMap.newKeySet();
     java.util.Set<Class<?>> rejected = java.util.concurrent.ConcurrentHashMap.newKeySet();
-    add(Event.class, priority, receiveCancelled, event -> {
+    add(Event.class, priority, receiveCancelled, consumer, event -> {
       Class<?> type = event.getClass();
       if (rejected.contains(type)) {
         return;
@@ -60,16 +60,17 @@ public class EventBus implements IEventBus {
 
   @Override
   public <T extends Event> void addListener(EventPriority priority, boolean receiveCancelled, Class<T> eventType, Consumer<T> consumer) {
-    add(eventType, priority, receiveCancelled, consumer);
+    add(eventType, priority, receiveCancelled, consumer, consumer);
   }
 
   @Override
   public <T extends Event> void addListener(Class<T> eventType, Consumer<T> consumer) {
-    add(eventType, EventPriority.NORMAL, false, consumer);
+    add(eventType, EventPriority.NORMAL, false, consumer, consumer);
   }
 
-  private <T extends Event> void add(Class<T> eventType, EventPriority priority, boolean receiveCancelled, Consumer<T> consumer) {
-    listeners.add(new Listener<>(eventType, priority, receiveCancelled, consumer));
+  private <T extends Event> void add(Class<T> eventType, EventPriority priority, boolean receiveCancelled,
+                                     Object owner, Consumer<T> consumer) {
+    listeners.add(new Listener<>(eventType, priority, receiveCancelled, owner, consumer));
     listeners.sort(Comparator.comparingInt(listener -> listener.priority().ordinal()));
   }
 
@@ -90,7 +91,7 @@ public class EventBus implements IEventBus {
         method.setAccessible(true);
         @SuppressWarnings("unchecked")
         Class<Event> eventType = (Class<Event>) parameter;
-        add(eventType, annotation.priority(), annotation.receiveCancelled(), event -> invoke(method, instance, event));
+        add(eventType, annotation.priority(), annotation.receiveCancelled(), target, event -> invoke(method, instance, event));
       }
       clazz = clazz.getSuperclass();
     }
@@ -102,6 +103,17 @@ public class EventBus implements IEventBus {
     } catch (IllegalAccessException | InvocationTargetException e) {
       throw new RuntimeException("Failed to dispatch event " + event.getClass().getName(), e);
     }
+  }
+
+  /**
+   *  按消费者的身份移除监听器，供 Zeta 的 unsubscribe 使用。
+   */
+  @Override
+  public void unregister(Object listener) {
+    if (listener == null) {
+      return;
+    }
+    listeners.removeIf(entry -> entry.owner() == listener || entry.consumer() == listener);
   }
 
   @Override
@@ -122,7 +134,7 @@ public class EventBus implements IEventBus {
   }
 
   private record Listener<T extends Event>(Class<T> eventType, EventPriority priority, boolean receiveCancelled,
-                                           Consumer<T> consumer) {
+                                           Object owner, Consumer<T> consumer) {
   }
 
   /** 调试辅助：当前监听器数量。 */

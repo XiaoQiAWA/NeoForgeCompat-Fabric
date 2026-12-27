@@ -286,4 +286,11 @@ public abstract class EntityMixin implements IEntityExtension {
     }
     return level.addFreshEntity(entity);
   }
+
+  /**  实体构造完成时广播 {@code EntityEvent.EntityConstructing}。 */
+  @Inject(method = "<init>(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V", at = @At("RETURN"))
+  private void neocompat$entityConstructing(CallbackInfo ci) {
+    cn.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+        new cn.neoforged.neoforge.event.entity.EntityEvent.EntityConstructing((Entity) (Object) this));
+  }
 }

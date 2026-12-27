@@ -14,4 +14,11 @@ public abstract class EntityEvent extends Event {
   public Entity getEntity() {
     return entity;
   }
+
+  /** 实体构造时触发。 */
+  public static class EntityConstructing extends EntityEvent {
+    public EntityConstructing(Entity entity) {
+      super(entity);
+    }
+  }
 }

@@ -83,6 +83,11 @@ public final class Conditions {
   private Conditions() {
   }
 
+  /** 注册模组条件编解码器。 */
+  public static void register(Identifier id, MapCodec<? extends ICondition> codec) {
+    CustomRegistries.register((net.minecraft.resources.ResourceKey) NeoForgeRegistries.Keys.CONDITION_CODECS, id, codec);
+  }
+
   @SuppressWarnings({"unchecked", "rawtypes"})
   private static void register(String name, MapCodec<? extends ICondition> codec) {
     CustomRegistries.register((net.minecraft.resources.ResourceKey) NeoForgeRegistries.Keys.CONDITION_CODECS,

@@ -93,6 +93,19 @@ public class DeferredHolder<R, T extends R> extends Holder.Reference<R> implemen
         DeferredRegister.flushFor(registryKey);
       }
       if (value == null) {
+        //  独立创建的 DeferredHolder 没有绑定 Supplier，改从已注册的注册表或自定义注册表查找
+        Optional<?> resolved = CustomRegistries.get(registryKey, key.identifier());
+        if (resolved.isEmpty()) {
+          resolved = DeferredRegister.lookupRegistry(registryKey)
+              .map(registry -> registry.getValue(key.identifier()));
+        }
+        if (resolved != null && resolved.isPresent()) {
+          @SuppressWarnings("unchecked")
+          T found = (T) resolved.get();
+          value = found;
+        }
+      }
+      if (value == null) {
         throw new IllegalStateException("Registry entry not present: " + key.identifier());
       }
     }

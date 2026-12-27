@@ -217,7 +217,7 @@ public final class ModConfigSpec {
     }
 
     /**  通用配置项定义，按默认值类型解析。 */
-    public <T> ConfigValue<T> define(List<String> key, java.util.function.Supplier<T> defaultSupplier, Predicate<Object> validator, Class<T> clazz) {
+    public <T> ConfigValue<T> define(List<String> key, java.util.function.Supplier<T> defaultSupplier, Predicate<Object> validator, Class<?> clazz) {
       T def = defaultSupplier.get();
       ConfigValue<T> value = new ConfigValue<>(String.join(".", key), def, comments, translationKey) {
         @Override

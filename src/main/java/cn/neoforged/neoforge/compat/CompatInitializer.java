@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Util;
@@ -32,6 +33,17 @@ public final class CompatInitializer implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    //  注册生物群系修改器的数据包注册表（data/<ns>/neoforge/biome_modifier/*.json）
+    try {
+      net.fabricmc.fabric.api.event.registry.DynamicRegistries.register(
+          cn.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS,
+          cn.neoforged.neoforge.common.world.BiomeModifier.DIRECT_CODEC);
+    } catch (IllegalArgumentException duplicate) {
+      LOGGER.warn("Biome modifier registry already registered", duplicate);
+    }
+    //  把 NeoForge 数据包生物群系修改器接入 Fabric 的生物群系修改流程
+    BiomeModifierBridge.register();
+
     boolean client = FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;
     EventBusSubscriberScanner.scan(client);
     NeoForgeRegistrationBridge.getOrCreateModBus();
@@ -46,8 +58,11 @@ public final class CompatInitializer implements ModInitializer {
     });
     // 首次数据包加载不会触发 END_DATA_PACK_RELOAD，服务器启动完成时补一次
     ServerLifecycleEvents.SERVER_STARTED.register(CompatInitializer::reloadDataListeners);
-    ServerLifecycleEvents.SERVER_STARTING.register(server ->
-        NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.server.ServerStartingEvent(server)));
+    ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+      //  Fabric 没有单独的 about-to-start 回调，服务器 initServer 之前即对应 NeoForge 的 ServerAboutToStartEvent
+      NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.server.ServerAboutToStartEvent(server));
+      NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.server.ServerStartingEvent(server));
+    });
     ServerLifecycleEvents.SERVER_STOPPING.register(server ->
         NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.server.ServerStoppingEvent(server)));
     ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -60,6 +75,16 @@ public final class CompatInitializer implements ModInitializer {
     ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
         NeoForgeRegistrationBridge.post(
             new cn.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(handler.getPlayer())));
+
+    //  服务端/世界 tick 事件桥接到 Fabric tick 回调
+    ServerTickEvents.START_SERVER_TICK.register(server ->
+        NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.tick.ServerTickEvent.Pre(() -> true, server)));
+    ServerTickEvents.END_SERVER_TICK.register(server ->
+        NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.tick.ServerTickEvent.Post(() -> true, server)));
+    ServerTickEvents.START_LEVEL_TICK.register(level ->
+        NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.tick.LevelTickEvent.Pre(() -> true, level)));
+    ServerTickEvents.END_LEVEL_TICK.register(level ->
+        NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.tick.LevelTickEvent.Post(() -> true, level)));
 
     // 游戏内玩法事件桥接
     FabricEventBridge.register();
@@ -96,16 +121,22 @@ public final class CompatInitializer implements ModInitializer {
     AddServerReloadListenersEvent event = new AddServerReloadListenersEvent(server.resources.managers());
     NeoForgeRegistrationBridge.post(event);
     Map<net.minecraft.resources.Identifier, PreparableReloadListener> listeners = event.getRegistry();
-    if (listeners.isEmpty()) {
+    //  兼容旧版 AddReloadListenerEvent（Zeta 仍在使用）
+    cn.neoforged.neoforge.event.AddReloadListenerEvent legacyEvent =
+        new cn.neoforged.neoforge.event.AddReloadListenerEvent(server.resources.managers(), server.registryAccess());
+    NeoForgeRegistrationBridge.post(legacyEvent);
+    java.util.List<PreparableReloadListener> allListeners = new java.util.ArrayList<>(listeners.values());
+    allListeners.addAll(legacyEvent.getListeners());
+    if (allListeners.isEmpty()) {
       syncDatapack(server);
       return;
     }
     PreparableReloadListener.SharedState state = new PreparableReloadListener.SharedState(server.getResourceManager());
-    for (PreparableReloadListener listener : listeners.values()) {
+    for (PreparableReloadListener listener : allListeners) {
       listener.prepareSharedState(state);
     }
     CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
-    for (PreparableReloadListener listener : listeners.values()) {
+    for (PreparableReloadListener listener : allListeners) {
       chain = chain.thenCompose(ignored -> listener.reload(state, Util.backgroundExecutor(),
         CompletableFuture::completedFuture, server));
     }

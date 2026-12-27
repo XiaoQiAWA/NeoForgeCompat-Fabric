@@ -6,12 +6,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.level.storage.loot.LootTable;
 import cn.neoforged.neoforge.common.extensions.IEntityExtension;
-import cn.neoforged.neoforge.event.LootTableLoadEvent;
 import cn.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import cn.neoforged.neoforge.event.entity.player.PlayerEvent;
 import cn.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -35,16 +31,11 @@ public final class FabricEventBridge {
     registerInteractionEvents();
   }
 
-  /** 所有战利品表加载完成后逐个触发 {@code LootTableLoadEvent}（对应 NeoForge 在解码期的时机）。 */
+  /**
+   *  战利品表事件改由 PendingRegistrationMixin 在解析阶段逐个触发，
+   * 这里保留空实现以维持桥接注册顺序。
+   */
   private static void registerLootTableEvents() {
-    LootTableEvents.ALL_LOADED.register((resourceManager, lootRegistry) -> {
-      for (LootTable table : lootRegistry) {
-        Identifier id = lootRegistry.getKey(table);
-        if (id != null) {
-          NeoForgeRegistrationBridge.post(new LootTableLoadEvent(id, table));
-        }
-      }
-    });
   }
 
   /** 玩家重生时复制数据，映射为 {@code PlayerEvent.Clone}，并复制附件。 */

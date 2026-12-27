@@ -2,17 +2,19 @@ package cn.neoforged.neoforge.common.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import java.util.Map;
+import java.util.function.Function;
+
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
+
 import cn.neoforged.neoforge.registries.CustomRegistries;
 import cn.neoforged.neoforge.registries.NeoForgeRegistries;
 
-import java.util.Map;
-
 /**
- * NeoForge 兼容层：JSON 可序列化的生物群系修改器。
+ *  NeoForge 兼容层：JSON 可序列化的生物群系修改器。
  */
 public interface BiomeModifier {
   /** 按类型名（{@code neoforge:add_features} 等）分发的编解码器。 */
@@ -38,9 +40,16 @@ public interface BiomeModifier {
   MapCodec<? extends BiomeModifier> codec();
 
   enum Phase {
+    /** 在所有标准阶段之前运行。 */
+    BEFORE_EVERYTHING,
+    /** 添加特征、生物生成等。 */
     ADD,
+    /** 移除特征、生物生成等。 */
     REMOVE,
-    MODIFY
+    /** 修改气候、颜色等数值。 */
+    MODIFY,
+    /** 在所有标准阶段之后运行。 */
+    AFTER_EVERYTHING
   }
 
   private static Identifier idForCodec(MapCodec<? extends BiomeModifier> codec) {

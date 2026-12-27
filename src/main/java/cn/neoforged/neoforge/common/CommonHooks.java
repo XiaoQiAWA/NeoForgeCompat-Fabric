@@ -163,4 +163,35 @@ public final class CommonHooks {
     cn.neoforged.neoforge.registries.NeoForgeRegistrationBridge.post(event);
     return event;
   }
+
+  /**
+   *  铁砧结果计算后广播 {@code AnvilUpdateEvent}。
+   * 需要菜单实现 {@link cn.neoforged.neoforge.compat.AnvilMenuExt} 以读写费用与材料数量。
+   */
+  public static void onAnvilUpdate(net.minecraft.world.inventory.AnvilMenu menu, ItemStack leftInput, ItemStack rightInput,
+                                   net.minecraft.world.Container resultSlot, @Nullable String name, Player player) {
+    cn.neoforged.neoforge.compat.AnvilMenuExt ext = (cn.neoforged.neoforge.compat.AnvilMenuExt) menu;
+    if (!leftInput.isEmpty()) {
+      var event = new cn.neoforged.neoforge.event.AnvilUpdateEvent(leftInput, rightInput, name, resultSlot.getItem(0),
+          ext.neocompat$getCost(), ext.neocompat$getRepairItemCountCost(), player);
+      if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
+        resultSlot.setItem(0, ItemStack.EMPTY);
+        ext.neocompat$setCost(0);
+        ext.neocompat$setRepairItemCountCost(0);
+        return;
+      }
+      resultSlot.setItem(0, event.getOutput());
+      ext.neocompat$setCost(event.getXpCost());
+      ext.neocompat$setRepairItemCountCost(event.getMaterialCost());
+    }
+  }
+
+  /**  音符盒调音时广播 {@code NoteBlockEvent.Change}；返回 -1 表示取消。 */
+  public static int onNoteChange(Level level, BlockPos pos, BlockState state, int oldNote, int newNote) {
+    var event = new cn.neoforged.neoforge.event.level.NoteBlockEvent.Change(level, pos, state, oldNote, newNote);
+    if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
+      return -1;
+    }
+    return event.getVanillaNoteId();
+  }
 }

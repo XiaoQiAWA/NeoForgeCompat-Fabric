@@ -100,6 +100,16 @@ public abstract class PlayerInteractEvent extends PlayerEvent {
     }
 
     /**
+     *  NeoForge 26.4 已将具体位置的实体交互合并进 {@link EntityInteract}；
+     * 保留此兼容子类以支持仍通过旧类名监听的 Zeta 模组。
+     */
+    public static class EntityInteractSpecific extends EntityInteract {
+        public EntityInteractSpecific(Player player, InteractionHand hand, Entity target, Vec3 location) {
+            super(player, hand, target, location);
+        }
+    }
+
+    /**
      * This event is fired on both sides whenever the player right clicks while targeting a block. <br>
      * This event controls which of {@link Item#onItemUseFirst}, {@link Block#use(BlockState, Level, BlockPos, Player, InteractionHand, BlockHitResult)},
      * and {@link Item#useOn(UseOnContext)} will be called. <br>

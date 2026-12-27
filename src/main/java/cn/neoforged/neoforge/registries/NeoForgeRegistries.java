@@ -17,7 +17,7 @@ public final class NeoForgeRegistries {
     public static final ResourceKey<Registry<MapCodec<? extends ICondition>>> CONDITION_CODECS =
       ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("neoforge", "condition_codecs"));
     public static final ResourceKey<Registry<BiomeModifier>> BIOME_MODIFIERS =
-      ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("neoforge", "biome_modifiers"));
+      ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("neoforge", "biome_modifier"));
     public static final ResourceKey<Registry<MapCodec<? extends BiomeModifier>>> BIOME_MODIFIER_SERIALIZERS =
       ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("neoforge", "biome_modifier_serializers"));
     public static final ResourceKey<Registry<net.minecraft.network.syncher.EntityDataSerializer<?>>> ENTITY_DATA_SERIALIZERS =

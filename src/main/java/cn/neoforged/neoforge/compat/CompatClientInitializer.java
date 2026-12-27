@@ -36,6 +36,11 @@ public final class CompatClientInitializer implements ClientModInitializer {
 
   @Override
   public void onInitializeClient() {
+    //  客户端世界 tick 事件桥接
+    net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.START_LEVEL_TICK.register(level ->
+        NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.tick.LevelTickEvent.Pre(() -> true, level)));
+    net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_LEVEL_TICK.register(level ->
+        NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.tick.LevelTickEvent.Post(() -> true, level)));
     // 客户端命令：把 NeoForge 的客户端命令注册事件桥接到 Fabric
     ClientCommandBridge.register();
     // 附件同步接收端
