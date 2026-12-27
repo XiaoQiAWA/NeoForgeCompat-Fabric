@@ -1,0 +1,19 @@
+# gradle
+/.gradle/
+/build/
+/run/
+**/compile-classpath.txt
+
+# IDE
+.idea/
+.vscode/
+*.iml
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+*~
+
+# logs / scratch
+*.log
