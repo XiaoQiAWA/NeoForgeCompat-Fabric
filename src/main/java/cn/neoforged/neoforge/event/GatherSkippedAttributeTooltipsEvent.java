@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (Freecode) 物品属性提示框收集需要隐藏的属性修饰符 ID 的事件，移植自 NeoForge 26.4。
+ *  物品属性提示框收集需要隐藏的属性修饰符 ID 的事件，移植自 NeoForge 26.4。
  */
 public class GatherSkippedAttributeTooltipsEvent extends Event {
   protected final ItemStack stack;

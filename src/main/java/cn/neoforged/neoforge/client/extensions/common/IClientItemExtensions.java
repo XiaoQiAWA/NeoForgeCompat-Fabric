@@ -3,13 +3,16 @@ package cn.neoforged.neoforge.client.extensions.common;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import cn.neoforged.neoforge.client.ClientHooks;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 
 import javax.annotation.Nullable;
 
@@ -44,6 +47,23 @@ public interface IClientItemExtensions {
     return false;
   }
 
+  /**  盔甲模型：返回该物品穿在身上时使用的模型。 */
+  default Model getHumanoidArmorModel(ItemStack itemStack, EquipmentClientInfo.LayerType layerType, Model original) {
+    return original;
+  }
+
+  /**  盔甲模型通用入口；替换 HumanoidModel 时自动复制原模型属性。 */
+  default Model getGenericArmorModel(ItemStack itemStack, EquipmentClientInfo.LayerType layerType, Model original) {
+    Model replacement = getHumanoidArmorModel(itemStack, layerType, original);
+    if (replacement != original) {
+      if (original instanceof HumanoidModel<?> originalHumanoid && replacement instanceof HumanoidModel<?> replacementHumanoid) {
+        ClientHooks.copyModelProperties(originalHumanoid, replacementHumanoid);
+      }
+      return replacement;
+    }
+    return original;
+  }
+
   /** 盔甲层的染色，返回 0 表示跳过该层渲染。 */
   default int getArmorLayerTintColor(ItemStack stack, EquipmentClientInfo.Layer layer, int layerIdx, int fallbackColor) {
     return fallbackColor;
@@ -62,9 +82,17 @@ public interface IClientItemExtensions {
     return null;
   }
 
+  /** 26.4 中替代旧版 BEWLR 的特殊模型渲染器；{@code null} 表示使用普通物品模型。 */
+  @Nullable
+  default SpecialModelRenderer<?> getSpecialModelRenderer(ItemStack stack) {
+    return null;
+  }
+
   /** 字体使用场景。 */
   enum FontContext {
     TOOLTIP,
-    GUI
+    GUI,
+    ITEM_COUNT,
+    SELECTED_ITEM_NAME
   }
 }

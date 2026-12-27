@@ -21,8 +21,11 @@ import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.client.renderer.GameRenderer;
 import cn.neoforged.neoforge.client.event.InputEvent;
+import cn.neoforged.neoforge.client.event.RenderFrameEvent;
 import cn.neoforged.neoforge.common.CommonHooks;
+import cn.neoforged.neoforge.registries.NeoForgeRegistrationBridge;
 import cn.neoforged.neoforge.compat.ClientInputCompat;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -183,6 +186,16 @@ public abstract class MinecraftMixin {
     if (held.isEmpty() && (self.hitResult == null || self.hitResult.getType() == HitResult.Type.MISS)) {
       CommonHooks.onEmptyClick(self.player, hand);
     }
+  }
+
+  /** (Freecode) runTick 中每帧渲染前后广播 RenderFrameEvent.Pre/Post。 */
+  @WrapOperation(method = "renderFrame",
+    at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render()V"))
+  private void neocompat$fireRenderFrame(GameRenderer gameRenderer, Operation<Void> original) {
+    Minecraft self = (Minecraft) (Object) this;
+    NeoForgeRegistrationBridge.post(new RenderFrameEvent.Pre(self.getDeltaTracker()));
+    original.call(gameRenderer);
+    NeoForgeRegistrationBridge.post(new RenderFrameEvent.Post(self.getDeltaTracker()));
   }
 
   /** startAttack 中未命中实体/方块时重置攻击冷却并触发左键空气事件。 */

@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(HarvestFarmland.class)
 public abstract class HarvestFarmlandMixin {
   @WrapOperation(
-      // (Freecode) 该名字存在两个重载，需指定 Villager 版本
+      //  该名字存在两个重载，需指定 Villager 版本
       method = "checkExtraStartConditions(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/npc/villager/Villager;)Z",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/gamerules/GameRules;get(Lnet/minecraft/world/level/gamerules/GameRule;)Ljava/lang/Object;"))
   private Object neocompat$griefing(GameRules rules, GameRule<?> rule, Operation<Object> original,

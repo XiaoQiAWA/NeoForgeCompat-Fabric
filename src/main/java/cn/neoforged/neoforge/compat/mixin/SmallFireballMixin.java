@@ -22,7 +22,7 @@ public abstract class SmallFireballMixin {
     if (rule == GameRules.MOB_GRIEFING) {
       SmallFireball self = (SmallFireball) (Object) this;
       if (self.level() instanceof ServerLevel serverLevel) {
-        // (Freecode) 短路进入此处时 owner 已确定为 Mob，直接返回事件判定结果
+        //  短路进入此处时 owner 已确定为 Mob，直接返回事件判定结果
         return EventHooks.canEntityGrief(serverLevel, self.getOwner());
       }
     }

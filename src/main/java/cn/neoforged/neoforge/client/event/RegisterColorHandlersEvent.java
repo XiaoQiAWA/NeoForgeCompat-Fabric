@@ -11,6 +11,9 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ColorResolver;
+import net.minecraft.world.level.ItemLike;
+import cn.neoforged.neoforge.client.color.item.ItemColor;
+import cn.neoforged.neoforge.client.color.item.ItemColors;
 import cn.neoforged.bus.api.Event;
 import cn.neoforged.bus.api.ICancellableEvent;
 import cn.neoforged.fml.LogicalSide;
@@ -62,6 +65,31 @@ public abstract class RegisterColorHandlersEvent extends Event implements IModBu
          */
         public void register(List<BlockTintSource> tintSources, net.minecraft.world.level.block.Block... blocks) {
             blockColors.register(tintSources, blocks);
+        }
+    }
+
+    /**
+     * 兼容旧版物品染色注册事件。
+     *
+     * <p>原版 26.4 已移除 {@code ItemColors}，物品染色改为模型 JSON 的 {@code tints} 字段。
+     * 兼容层保留这个事件，把注册结果交给 {@link ItemColors}，在烘焙后的物品模型生成渲染状态时应用。</p>
+     */
+    public static class Item extends RegisterColorHandlersEvent {
+        private final ItemColors itemColors;
+
+        @ApiStatus.Internal
+        public Item(ItemColors itemColors) {
+            this.itemColors = itemColors;
+        }
+
+        /** {@return 物品染色注册表} */
+        public ItemColors getItemColors() {
+            return itemColors;
+        }
+
+        /** 为若干物品注册旧式 {@link ItemColor}。 */
+        public void register(ItemColor color, ItemLike... items) {
+            itemColors.register(color, items);
         }
     }
 

@@ -12,7 +12,7 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (Freecode) 生成属性提示框时使用的扩展 {@link TooltipContext}，移植自 NeoForge 26.4。
+ *  生成属性提示框时使用的扩展 {@link TooltipContext}，移植自 NeoForge 26.4。
  * 26.4 原版 {@link Item.TooltipContext} 不再提供 level()/player()，这里作为默认方法补充为可空。
  */
 public interface AttributeTooltipContext extends Item.TooltipContext {

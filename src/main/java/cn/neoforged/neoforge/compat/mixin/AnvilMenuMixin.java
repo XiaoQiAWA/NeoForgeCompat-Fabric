@@ -95,7 +95,7 @@ public abstract class AnvilMenuMixin implements AnvilMenuExt {
 
   /**  用事件里的损坏几率替换原版 {@code 0.12F} 的比较结果。 */
   @WrapOperation(
-      // (Freecode) 26.4 中损坏判定位于 onTake 的静态 lambda 方法内
+      //  26.4 中损坏判定位于 onTake 的静态 lambda 方法内
       method = "lambda$onTake$0",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextFloat()F"))
   private static float neocompat$breakChanceRandom(RandomSource random, Operation<Float> original) {

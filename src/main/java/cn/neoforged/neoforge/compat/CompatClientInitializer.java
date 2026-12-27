@@ -36,6 +36,11 @@ public final class CompatClientInitializer implements ClientModInitializer {
 
   @Override
   public void onInitializeClient() {
+    //  客户端 tick 事件桥接（ClientTickEvent.Pre/Post）
+    net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.START_CLIENT_TICK.register(client ->
+        NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.client.event.ClientTickEvent.Pre()));
+    net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client ->
+        NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.client.event.ClientTickEvent.Post()));
     //  客户端世界 tick 事件桥接
     net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.START_LEVEL_TICK.register(level ->
         NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.tick.LevelTickEvent.Pre(() -> true, level)));
@@ -87,6 +92,8 @@ public final class CompatClientInitializer implements ClientModInitializer {
     reloadListeners.getRegistry().forEach((id, listener) ->
       ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(id, listener));
     NeoForgeRegistrationBridge.post(new RegisterClientExtensionsEvent());
+    //  收集客户端 tooltip 组件工厂，供 ClientTooltipComponent.create 回退查询
+    cn.neoforged.neoforge.client.gui.ClientTooltipComponentManager.init();
     // 收集模组自定义渲染管线，随后由 RenderPipelines 预编译钩子追加
     RenderPipelineManagerCompat.init();
   }
