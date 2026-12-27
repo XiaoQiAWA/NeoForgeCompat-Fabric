@@ -35,18 +35,6 @@ public abstract class AnvilMenuMixin implements AnvilMenuExt {
   @Nullable
   private String itemName;
 
-  @Shadow
-  @Final
-  protected Container inputSlots;
-
-  @Shadow
-  @Final
-  protected ResultContainer resultSlots;
-
-  @Shadow
-  @Final
-  protected Player player;
-
   /**  当前铁砧的损坏几率，供 onTake 中的随机数比较使用。 */
   @Unique
   private static final ThreadLocal<Float> neocompat$breakChance = new ThreadLocal<>();
@@ -54,6 +42,11 @@ public abstract class AnvilMenuMixin implements AnvilMenuExt {
   @Override
   public int neocompat$getCost() {
     return this.cost.get();
+  }
+
+  @Unique
+  private ItemCombinerMenuAccessor neocompat$menu() {
+    return (ItemCombinerMenuAccessor) (Object) this;
   }
 
   @Override
@@ -74,14 +67,17 @@ public abstract class AnvilMenuMixin implements AnvilMenuExt {
   @WrapMethod(method = "createResult")
   private void neocompat$onCreateResult(Operation<Void> original) {
     original.call();
-    CommonHooks.onAnvilUpdate((AnvilMenu) (Object) this, this.inputSlots.getItem(0), this.inputSlots.getItem(1),
-        this.resultSlots, this.itemName, this.player);
+    ItemCombinerMenuAccessor menu = this.neocompat$menu();
+    CommonHooks.onAnvilUpdate((AnvilMenu) (Object) this, menu.neocompat$getInputSlots().getItem(0),
+        menu.neocompat$getInputSlots().getItem(1), menu.neocompat$getResultSlots(), this.itemName,
+        menu.neocompat$getPlayer());
   }
 
   @WrapMethod(method = "onTake")
   private void neocompat$onTake(Player player, ItemStack carried, Operation<Void> original) {
-    ItemStack left = this.inputSlots.getItem(0).copy();
-    ItemStack right = this.inputSlots.getItem(1).copy();
+    Container inputSlots = this.neocompat$menu().neocompat$getInputSlots();
+    ItemStack left = inputSlots.getItem(0).copy();
+    ItemStack right = inputSlots.getItem(1).copy();
     AnvilRepairEvent event = new AnvilRepairEvent(player, left, right, carried.copy());
     NeoForge.EVENT_BUS.post(event);
     Float previous = neocompat$breakChance.get();
@@ -99,9 +95,10 @@ public abstract class AnvilMenuMixin implements AnvilMenuExt {
 
   /**  用事件里的损坏几率替换原版 {@code 0.12F} 的比较结果。 */
   @WrapOperation(
-      method = "onTake",
+      // (Freecode) 26.4 中损坏判定位于 onTake 的静态 lambda 方法内
+      method = "lambda$onTake$0",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextFloat()F"))
-  private float neocompat$breakChanceRandom(RandomSource random, Operation<Float> original) {
+  private static float neocompat$breakChanceRandom(RandomSource random, Operation<Float> original) {
     float rolled = original.call(random);
     Float chance = neocompat$breakChance.get();
     if (chance == null) {

@@ -24,7 +24,7 @@ public abstract class BoneMealItemMixin {
   private static final ThreadLocal<@Nullable Player> neocompat$player = new ThreadLocal<>();
 
   @WrapMethod(method = "useOn")
-  private static InteractionResult neocompat$useOn(UseOnContext context, Operation<InteractionResult> original) {
+  private InteractionResult neocompat$useOn(UseOnContext context, Operation<InteractionResult> original) {
     Player previous = neocompat$player.get();
     neocompat$player.set(context.getPlayer());
     try {

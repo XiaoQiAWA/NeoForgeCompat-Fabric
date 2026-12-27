@@ -20,7 +20,7 @@ public abstract class RunAroundLikeCrazyGoalMixin {
 
   @ModifyExpressionValue(
       method = "tick",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextInt(I)I"))
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/util/RandomSource;nextInt(I)I", ordinal = 1))
   private int neocompat$tick(int original, @Local Player player) {
     if (original < this.horse.getTemper() && EventHooks.onAnimalTame(this.horse, player)) {
       return this.horse.getTemper();

@@ -51,12 +51,13 @@ public abstract class MobMixin {
     return original.call(level, event.getDifficulty(), event.getSpawnType(), event.getSpawnData());
   }
 
-  @WrapMethod(method = "convertTo")
+  @WrapMethod(method = "convertTo(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/ConversionParams;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/ConversionParams$AfterConversion;)Lnet/minecraft/world/entity/Mob;")
   private <T extends Mob> T neocompat$convertTo(EntityType<T> type, ConversionParams params,
+                                                EntitySpawnReason spawnReason,
                                                 ConversionParams.AfterConversion<T> afterConversion,
                                                 Operation<T> original) {
     Mob self = (Mob) (Object) this;
-    T result = original.call(type, params, afterConversion);
+    T result = original.call(type, params, spawnReason, afterConversion);
     if (result != null) {
       EventHooks.onLivingConvert(self, result);
     }

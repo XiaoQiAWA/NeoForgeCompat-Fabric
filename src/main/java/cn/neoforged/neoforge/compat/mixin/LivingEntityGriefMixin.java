@@ -3,6 +3,7 @@ package cn.neoforged.neoforge.compat.mixin;
 import cn.neoforged.neoforge.event.EventHooks;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.gamerules.GameRule;
@@ -18,10 +19,12 @@ public abstract class LivingEntityGriefMixin {
       method = "createWitherRose",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/gamerules/GameRules;get(Lnet/minecraft/world/level/gamerules/GameRule;)Ljava/lang/Object;"))
   private Object neocompat$griefing(GameRules rules, GameRule<?> rule, Operation<Object> original,
-                                    @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) ServerLevel serverLevel,
-                                    @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) @Nullable LivingEntity killer) {
+                                    @Local(argsOnly = true) @Nullable LivingEntity killer) {
     if (rule == GameRules.MOB_GRIEFING) {
-      return EventHooks.canEntityGrief(serverLevel, killer);
+      LivingEntity self = (LivingEntity) (Object) this;
+      if (self.level() instanceof ServerLevel serverLevel) {
+        return EventHooks.canEntityGrief(serverLevel, killer);
+      }
     }
     return original.call(rules, rule);
   }

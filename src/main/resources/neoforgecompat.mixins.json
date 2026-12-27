@@ -109,7 +109,6 @@
     "NoteBlockMixin",
     "ItemEntityMixin",
     "WorldGenRegionMixin",
-    "ServerExplosionMixin",
     "ProjectileMixin",
     "SmallFireballMixin",
     "CropBlockMixin",
@@ -133,7 +132,10 @@
     "FoxBreedGoalMixin",
     "ConversionTrackerMixin",
     "ZombieVillagerMixin",
-    "FoxInvoker"
+    "FoxInvoker",
+    "DoorInteractGoalAccessor",
+    "ItemCombinerMenuAccessor",
+    "BreedGoalAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

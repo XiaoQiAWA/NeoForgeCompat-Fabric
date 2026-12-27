@@ -16,37 +16,38 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.level.gamerules.GameRules;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 
 /**  狐狸繁殖事件。 */
 @Mixin(targets = "net.minecraft.world.entity.animal.fox.Fox$FoxBreedGoal")
 public abstract class FoxBreedGoalMixin {
-  @Shadow
-  @Final
-  protected Animal animal;
-
-  @Shadow
-  protected Animal partner;
-
-  @Shadow
-  @Final
-  protected ServerLevel level;
+  @Unique
+  private BreedGoalAccessor neocompat$goal() {
+    return (BreedGoalAccessor) (Object) this;
+  }
 
   @WrapMethod(method = "breed")
   private void neocompat$breed(Operation<Void> original) {
-    Fox offspring = (Fox) this.animal.getBreedOffspring(this.level, this.partner);
-    BabyEntitySpawnEvent event = new BabyEntitySpawnEvent(this.animal, this.partner, offspring);
+    BreedGoalAccessor goal = this.neocompat$goal();
+    Animal animal = goal.neocompat$getAnimal();
+    Animal partner = goal.neocompat$getPartner();
+    ServerLevel level = goal.neocompat$getLevel();
+    if (partner == null) {
+      return;
+    }
+    Fox offspring = (Fox) animal.getBreedOffspring(level, partner);
+    BabyEntitySpawnEvent event = new BabyEntitySpawnEvent(animal, partner, offspring);
     if (NeoForge.EVENT_BUS.post(event).isCanceled()) {
-      this.animal.setAge(6000);
-      this.partner.setAge(6000);
-      this.animal.resetLove();
-      this.partner.resetLove();
+      animal.setAge(6000);
+      partner.setAge(6000);
+      animal.resetLove();
+      partner.resetLove();
       return;
     }
     offspring = (Fox) event.getChild();
     if (offspring != null) {
-      ServerPlayer animalLoveCause = this.animal.getLoveCause();
-      ServerPlayer partnerLoveCause = this.partner.getLoveCause();
+      ServerPlayer animalLoveCause = animal.getLoveCause();
+      ServerPlayer partnerLoveCause = partner.getLoveCause();
       ServerPlayer loveCause = animalLoveCause;
       if (animalLoveCause != null) {
         ((FoxInvoker) offspring).neocompat$addTrustedEntity(animalLoveCause);
@@ -58,19 +59,19 @@ public abstract class FoxBreedGoalMixin {
       }
       if (loveCause != null) {
         loveCause.awardStat(Stats.ANIMALS_BRED);
-        CriteriaTriggers.BRED_ANIMALS.trigger(loveCause, this.animal, this.partner, offspring);
+        CriteriaTriggers.BRED_ANIMALS.trigger(loveCause, animal, partner, offspring);
       }
-      this.animal.setAge(6000);
-      this.partner.setAge(6000);
-      this.animal.resetLove();
-      this.partner.resetLove();
+      animal.setAge(6000);
+      partner.setAge(6000);
+      animal.resetLove();
+      partner.resetLove();
       offspring.setAge(-24000);
-      offspring.snapTo(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
-      this.level.addFreshEntityWithPassengers(offspring);
-      this.level.broadcastEntityEvent(this.animal, (byte) 18);
-      if (this.level.getGameRules().get(GameRules.MOB_DROPS)) {
-        this.level.addFreshEntity(new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(),
-            this.animal.getZ(), this.animal.getRandom().nextInt(7) + 1));
+      offspring.snapTo(animal.getX(), animal.getY(), animal.getZ(), 0.0F, 0.0F);
+      level.addFreshEntityWithPassengers(offspring);
+      level.broadcastEntityEvent(animal, (byte) 18);
+      if (level.getGameRules().get(GameRules.MOB_DROPS)) {
+        level.addFreshEntity(new ExperienceOrb(level, animal.getX(), animal.getY(),
+            animal.getZ(), animal.getRandom().nextInt(7) + 1));
       }
     }
   }
