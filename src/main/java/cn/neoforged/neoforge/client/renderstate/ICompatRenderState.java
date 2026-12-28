@@ -3,7 +3,7 @@ package cn.neoforged.neoforge.client.renderstate;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
-/** (Freecode) 兼容层附加到 EntityRenderState 的字段访问接口。 */
+/**  兼容层附加到 EntityRenderState 的字段访问接口。 */
 public interface ICompatRenderState {
   float neocompat$getPartialTick();
 

@@ -7,7 +7,7 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import cn.neoforged.neoforge.client.gui.ClientTooltipComponentManager;
 import org.spongepowered.asm.mixin.Mixin;
 
-/** (Freecode) ClientTooltipComponent.create 遇到未识别的组件时回退查询已注册的客户端组件工厂。 */
+/**  ClientTooltipComponent.create 遇到未识别的组件时回退查询已注册的客户端组件工厂。 */
 @Mixin(ClientTooltipComponent.class)
 public interface ClientTooltipComponentMixin {
   @WrapMethod(method = "create(Lnet/minecraft/world/inventory/tooltip/TooltipComponent;)Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent;")

@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** (Freecode) 为界面渲染包上 ScreenEvent.Render.Pre/Post，并在切换界面时触发 Opening/Closing。 */
+/**  为界面渲染包上 ScreenEvent.Render.Pre/Post，并在切换界面时触发 Opening/Closing。 */
 @Mixin(Gui.class)
 public abstract class GuiMixin {
   @Shadow @Final private static Logger LOGGER;

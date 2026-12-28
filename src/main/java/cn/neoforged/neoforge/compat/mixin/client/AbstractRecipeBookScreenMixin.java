@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** (Freecode) 带配方书的容器界面在绘制完配方书后广播 ScreenEvent.Render.Foreground。 */
+/**  带配方书的容器界面在绘制完配方书后广播 ScreenEvent.Render.Foreground。 */
 @Mixin(AbstractRecipeBookScreen.class)
 public abstract class AbstractRecipeBookScreenMixin {
   @Inject(method = "extractRenderState",

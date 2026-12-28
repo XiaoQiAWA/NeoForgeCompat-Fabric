@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** (Freecode) 运行期给 GUI 图形提取器补上渲染状态提交入口与工具提示事件。 */
+/**  运行期给 GUI 图形提取器补上渲染状态提交入口与工具提示事件。 */
 @Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsExtractorMixin implements IGuiGraphicsExtractorExtension {
   @Shadow @Final private Minecraft minecraft;

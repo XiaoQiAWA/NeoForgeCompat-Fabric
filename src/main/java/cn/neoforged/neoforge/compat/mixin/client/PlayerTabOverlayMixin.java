@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** (Freecode) 桥接玩家列表 HUD 图层（{@code TAB_LIST}）。 */
+/**  桥接玩家列表 HUD 图层（{@code TAB_LIST}）。 */
 @Mixin(PlayerTabOverlay.class)
 public abstract class PlayerTabOverlayMixin {
   private GuiLayer neocompat$tabListLayer() {

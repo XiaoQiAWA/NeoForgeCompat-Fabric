@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** (Freecode) 桥接 InputEvent.Key 与 ScreenEvent 的键盘/字符/预编辑事件。 */
+/**  桥接 InputEvent.Key 与 ScreenEvent 的键盘/字符/预编辑事件。 */
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
   @Unique private boolean neocompat$screenHandledKey;

@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** (Freecode) 桥接 ScreenEvent.Init 与 ScreenEvent.Render.Background/Foreground 到原版 Screen。 */
+/**  桥接 ScreenEvent.Init 与 ScreenEvent.Render.Background/Foreground 到原版 Screen。 */
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
   @Shadow @Final private List<GuiEventListener> children;

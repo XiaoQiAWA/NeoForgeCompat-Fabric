@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** (Freecode) 容器界面在绘制完内容后广播 ScreenEvent.Render.Foreground。 */
+/**  容器界面在绘制完内容后广播 ScreenEvent.Render.Foreground。 */
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin {
   @Inject(method = "extractRenderState",

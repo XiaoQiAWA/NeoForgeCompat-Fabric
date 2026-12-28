@@ -4,6 +4,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 
@@ -142,6 +143,48 @@ public final class Tags {
     public static final TagKey<Item> TOOLS_SHIELD = itemTag("tools/shield");
 
     private Items() {
+    }
+  }
+  private static TagKey<Biome> biomeTag(String path) {
+    return TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath("c", path));
+  }
+  /**  NeoForge 通用生物群系标签（c: 命名空间），按 NeoForge 26.4 Tags.Biomes 实现。 */
+  public static final class Biomes {
+    public static final TagKey<Biome> NO_DEFAULT_MONSTERS = biomeTag("no_default_monsters");
+    public static final TagKey<Biome> HIDDEN_FROM_LOCATOR_SELECTION = biomeTag("hidden_from_locator_selection");
+    public static final TagKey<Biome> IS_VOID = biomeTag("is_void");
+    public static final TagKey<Biome> IS_HOT = biomeTag("is_hot");
+    public static final TagKey<Biome> IS_HOT_OVERWORLD = biomeTag("is_hot/overworld");
+    public static final TagKey<Biome> IS_HOT_NETHER = biomeTag("is_hot/nether");
+    public static final TagKey<Biome> IS_HOT_END = biomeTag("is_hot/end");
+    public static final TagKey<Biome> IS_TEMPERATE = biomeTag("is_temperate");
+    public static final TagKey<Biome> IS_TEMPERATE_OVERWORLD = biomeTag("is_temperate/overworld");
+    public static final TagKey<Biome> IS_TEMPERATE_NETHER = biomeTag("is_temperate/nether");
+    public static final TagKey<Biome> IS_TEMPERATE_END = biomeTag("is_temperate/end");
+    public static final TagKey<Biome> IS_COLD = biomeTag("is_cold");
+    public static final TagKey<Biome> IS_COLD_OVERWORLD = biomeTag("is_cold/overworld");
+    public static final TagKey<Biome> IS_COLD_NETHER = biomeTag("is_cold/nether");
+    public static final TagKey<Biome> IS_COLD_END = biomeTag("is_cold/end");
+    public static final TagKey<Biome> IS_SPARSE_VEGETATION = biomeTag("is_sparse_vegetation");
+    public static final TagKey<Biome> IS_SPARSE_VEGETATION_OVERWORLD = biomeTag("is_sparse_vegetation/overworld");
+    public static final TagKey<Biome> IS_DENSE_VEGETATION = biomeTag("is_dense_vegetation");
+    public static final TagKey<Biome> IS_DENSE_VEGETATION_OVERWORLD = biomeTag("is_dense_vegetation/overworld");
+    public static final TagKey<Biome> IS_WET = biomeTag("is_wet");
+    public static final TagKey<Biome> IS_WET_OVERWORLD = biomeTag("is_wet/overworld");
+    public static final TagKey<Biome> IS_DRY = biomeTag("is_dry");
+    public static final TagKey<Biome> IS_DRY_OVERWORLD = biomeTag("is_dry/overworld");
+    public static final TagKey<Biome> IS_OVERWORLD = biomeTag("is_overworld");
+    public static final TagKey<Biome> IS_PLAINS = biomeTag("is_plains");
+    public static final TagKey<Biome> IS_SNOWY_PLAINS = biomeTag("is_snowy_plains");
+    public static final TagKey<Biome> IS_FOREST = biomeTag("is_forest");
+    public static final TagKey<Biome> IS_SNOWY = biomeTag("is_snowy");
+    public static final TagKey<Biome> IS_SWAMP = biomeTag("is_swamp");
+    public static final TagKey<Biome> IS_SANDY = biomeTag("is_sandy");
+    public static final TagKey<Biome> IS_SAVANNA = biomeTag("is_savanna");
+    public static final TagKey<Biome> IS_JUNGLE = biomeTag("is_jungle");
+    public static final TagKey<Biome> IS_MUSHROOM = biomeTag("is_mushroom");
+    public static final TagKey<Biome> IS_BADLANDS = biomeTag("is_badlands");
+    private Biomes() {
     }
   }
 }

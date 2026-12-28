@@ -6,7 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** (Freecode) 暴露 Hud 的私有绘制方法，供 RenderGuiLayerEvent 的 GuiLayer 回调使用。 */
+/**  暴露 Hud 的私有绘制方法，供 RenderGuiLayerEvent 的 GuiLayer 回调使用。 */
 @Mixin(Hud.class)
 public interface HudInvoker {
   @Invoker("extractCameraOverlays")

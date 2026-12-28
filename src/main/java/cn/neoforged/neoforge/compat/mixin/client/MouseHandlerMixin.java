@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** (Freecode) 桥接 InputEvent.MouseButton 与 ScreenEvent 的鼠标点击/释放/拖动/滚动事件。 */
+/**  桥接 InputEvent.MouseButton 与 ScreenEvent 的鼠标点击/释放/拖动/滚动事件。 */
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
   @Inject(method = "onButton",

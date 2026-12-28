@@ -188,7 +188,7 @@ public abstract class MinecraftMixin {
     }
   }
 
-  /** (Freecode) runTick 中每帧渲染前后广播 RenderFrameEvent.Pre/Post。 */
+  /**  runTick 中每帧渲染前后广播 RenderFrameEvent.Pre/Post。 */
   @WrapOperation(method = "renderFrame",
     at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render()V"))
   private void neocompat$fireRenderFrame(GameRenderer gameRenderer, Operation<Void> original) {

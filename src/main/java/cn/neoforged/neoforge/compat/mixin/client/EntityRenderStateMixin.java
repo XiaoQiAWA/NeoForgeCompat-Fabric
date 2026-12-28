@@ -7,7 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-/** (Freecode) 让实体渲染状态携带当前部分刻与对应实体，供渲染事件使用。 */
+/**  让实体渲染状态携带当前部分刻与对应实体，供渲染事件使用。 */
 @Mixin(EntityRenderState.class)
 public abstract class EntityRenderStateMixin implements ICompatRenderState {
   @Unique private float neocompat$partialTick;

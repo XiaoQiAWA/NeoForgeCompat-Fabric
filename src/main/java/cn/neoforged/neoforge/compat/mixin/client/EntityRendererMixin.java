@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** (Freecode) 提取实体渲染状态时记录部分刻与对应实体。 */
+/**  提取实体渲染状态时记录部分刻与对应实体。 */
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererMixin {
   @Inject(method = "extractRenderState", at = @At("HEAD"))

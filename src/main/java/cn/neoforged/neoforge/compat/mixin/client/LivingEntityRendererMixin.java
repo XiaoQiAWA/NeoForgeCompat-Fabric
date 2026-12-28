@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** (Freecode) 在生物渲染前后广播 RenderLivingEvent / RenderPlayerEvent。 */
+/**  在生物渲染前后广播 RenderLivingEvent / RenderPlayerEvent。 */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>> {
   @SuppressWarnings({"unchecked", "rawtypes"})

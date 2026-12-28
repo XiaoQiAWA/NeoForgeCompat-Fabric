@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * (Freecode) 把 NeoForge 的 {@code RenderGuiLayerEvent} 桥接到原版 HUD 的各个绘制方法。
+ *  把 NeoForge 的 {@code RenderGuiLayerEvent} 桥接到原版 HUD 的各个绘制方法。
  *
  * <p>原版 HUD 没有命名图层，这里按方法对应到 {@link VanillaGuiLayers} 的标识符：
  * 绘制前触发 {@code Pre}（可取消以跳过该层），绘制后触发 {@code Post}。</p>

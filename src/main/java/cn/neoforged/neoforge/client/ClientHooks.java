@@ -72,7 +72,7 @@ public final class ClientHooks {
     return texture == null ? fallback : texture;
   }
 
-  // (Freecode) 以下为 26.4 客户端输入/界面事件的广播入口，供 compat mixin 调用
+  //  以下为 26.4 客户端输入/界面事件的广播入口，供 compat mixin 调用
 
   public static boolean onScreenMouseClickedPre(net.minecraft.client.gui.screens.Screen screen,
       net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
@@ -186,7 +186,7 @@ public final class ClientHooks {
     NeoForge.EVENT_BUS.post(new cn.neoforged.neoforge.client.event.InputEvent.Key(event, action));
   }
 
-  // (Freecode) 以下为 26.4 工具提示事件的广播入口，供 compat mixin 调用
+  //  以下为 26.4 工具提示事件的广播入口，供 compat mixin 调用
 
   public static net.minecraft.client.gui.Font getTooltipFont(net.minecraft.world.item.ItemStack stack,
       net.minecraft.client.gui.Font fallbackFont) {
@@ -315,7 +315,7 @@ public final class ClientHooks {
         .map(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent::create);
   }
 
-  /** (Freecode) 界面渲染入口：依次触发 Render.Pre（可取消）、渲染、Render.Post。 */
+  /**  界面渲染入口：依次触发 Render.Pre（可取消）、渲染、Render.Post。 */
   public static void extractScreen(net.minecraft.client.gui.screens.Screen screen,
       net.minecraft.client.gui.GuiGraphicsExtractor graphics,
       java.util.function.Consumer<net.minecraft.client.gui.GuiGraphicsExtractor> render) {
