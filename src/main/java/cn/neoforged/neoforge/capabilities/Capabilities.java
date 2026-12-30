@@ -39,6 +39,17 @@ public final class Capabilities {
     }
   }
 
+  /** 旧式物品能力：兼容仍使用 IItemHandler 的代码。 */
+  public static final class ItemHandler {
+    public static final BlockCapability<cn.neoforged.neoforge.items.IItemHandler, @Nullable Direction> BLOCK =
+      new BlockCapability<>("item_handler/block");
+    public static final ItemCapability<cn.neoforged.neoforge.items.IItemHandler, Void> ITEM =
+      new ItemCapability<>("item_handler/item");
+
+    private ItemHandler() {
+    }
+  }
+
   public static final class Energy {
     public static final BlockCapability<cn.neoforged.neoforge.transfer.energy.EnergyHandler, @Nullable Direction> BLOCK =
       new BlockCapability<>("energy/block");

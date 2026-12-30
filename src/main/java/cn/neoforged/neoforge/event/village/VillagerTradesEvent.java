@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 
 /**
@@ -15,9 +16,9 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
  */
 public class VillagerTradesEvent extends Event {
   private final Int2ObjectMap<List<ItemListing>> trades = new Int2ObjectOpenHashMap<>();
-  private final VillagerProfession type;
+  private final ResourceKey<VillagerProfession> type;
 
-  public VillagerTradesEvent(VillagerProfession type) {
+  public VillagerTradesEvent(ResourceKey<VillagerProfession> type) {
     this.type = type;
     for (int level = 1; level <= 5; level++) {
       this.trades.put(level, new ArrayList<>());
@@ -28,7 +29,7 @@ public class VillagerTradesEvent extends Event {
     return this.trades;
   }
 
-  public VillagerProfession getType() {
+  public ResourceKey<VillagerProfession> getType() {
     return this.type;
   }
 }

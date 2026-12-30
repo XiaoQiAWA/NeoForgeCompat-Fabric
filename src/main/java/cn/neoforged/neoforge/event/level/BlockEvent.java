@@ -115,6 +115,52 @@ public abstract class BlockEvent extends Event {
     }
   }
 
+  /** (Freecode) 兼容层：方块变化后通知相邻方块时触发，可取消以阻止通知。 */
+  public static class NeighborNotifyEvent extends BlockEvent implements ICancellableEvent {
+    private final java.util.EnumSet<net.minecraft.core.Direction> notifiedSides;
+    private final boolean forceRedstoneUpdate;
+
+    public NeighborNotifyEvent(net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockState state,
+                               java.util.EnumSet<net.minecraft.core.Direction> notifiedSides, boolean forceRedstoneUpdate) {
+      super(level, pos, state);
+      this.notifiedSides = notifiedSides;
+      this.forceRedstoneUpdate = forceRedstoneUpdate;
+    }
+
+    public java.util.EnumSet<net.minecraft.core.Direction> getNotifiedSides() {
+      return notifiedSides;
+    }
+
+    public boolean getForceRedstoneUpdate() {
+      return forceRedstoneUpdate;
+    }
+  }
+
+  /** (Freecode) 26.4: 流体与流体（或水源）相遇生成新方块时触发，可改写新方块状态。 */
+  public static class FluidPlaceBlockEvent extends BlockEvent {
+    private final BlockPos liquidPos;
+    private BlockState newState;
+
+    public FluidPlaceBlockEvent(net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos liquidPos,
+                                BlockState originalState, BlockState newState) {
+      super(level, pos, originalState);
+      this.liquidPos = liquidPos;
+      this.newState = newState;
+    }
+
+    public BlockPos getLiquidPos() {
+      return liquidPos;
+    }
+
+    public BlockState getNewState() {
+      return newState;
+    }
+
+    public void setNewState(BlockState newState) {
+      this.newState = newState;
+    }
+  }
+
   /**  工具右键改变方块状态前触发，可取消或修改最终状态。 */
   public static class BlockToolModificationEvent extends BlockEvent implements ICancellableEvent {
     private final UseOnContext context;

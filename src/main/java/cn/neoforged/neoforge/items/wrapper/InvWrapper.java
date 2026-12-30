@@ -1,15 +1,28 @@
 package cn.neoforged.neoforge.items.wrapper;
 
-import cn.neoforged.neoforge.items.IItemHandler;
+import cn.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 /**  NeoForge 兼容层：把原版 {@link Container} 包装为 {@link IItemHandler}。 */
-public class InvWrapper implements IItemHandler {
+public class InvWrapper implements IItemHandlerModifiable {
   private final Container inv;
 
   public InvWrapper(Container inv) {
     this.inv = inv;
+  }
+
+  public Container getInv() {
+    return this.inv;
+  }
+
+  @Override
+  public void setStackInSlot(int slot, ItemStack stack) {
+    if (slot < 0 || slot >= this.inv.getContainerSize()) {
+      return;
+    }
+    this.inv.setItem(slot, stack);
+    this.inv.setChanged();
   }
 
   @Override

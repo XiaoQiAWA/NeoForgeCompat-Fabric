@@ -32,6 +32,16 @@ public final class ClientCommandBridge {
 
   /** 注册 Fabric 客户端命令回调。 */
   public static void register() {
+    // (Freecode) 兼容层：/neoforge config <modid> 打开已注册的 IConfigScreenFactory 配置界面
+    ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
+      try {
+        dispatcher.register(ClientCommands.literal("neoforge")
+            .then(ClientCommands.literal("config")
+                .then(ClientCommands.argument("modid", StringArgumentType.word())
+                    .executes(context -> openConfigScreen(StringArgumentType.getString(context, "modid"))))));
+      } catch (RuntimeException ignored) {
+      }
+    });
     ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
       CommandDispatcher<CommandSourceStack> neoDispatcher = new CommandDispatcher<>();
       NeoForgeRegistrationBridge.post(new RegisterClientCommandsEvent(neoDispatcher, buildContext));
@@ -53,6 +63,27 @@ public final class ClientCommandBridge {
     } catch (RuntimeException exception) {
       // 客户端会为每个连接重建调度器；若已存在同名节点则忽略
     }
+  }
+
+  // (Freecode) 兼容层：按模组 id 打开通过扩展点注册的配置屏
+  private static int openConfigScreen(String modId) {
+    var factory = cn.neoforged.fml.ModContainer.forId(modId)
+        .flatMap(container -> container.getExtensionPoint(cn.neoforged.neoforge.client.gui.IConfigScreenFactory.class));
+    if (factory.isEmpty()) {
+      var player = net.minecraft.client.Minecraft.getInstance().player;
+      if (player != null) {
+        player.sendSystemMessage(Component.literal("No config screen registered for mod: " + modId));
+      }
+      return 0;
+    }
+    net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+    minecraft.execute(() -> {
+      var screen = factory.get().createScreen(minecraft, minecraft.gui.screen());
+      if (screen != null) {
+        minecraft.gui.setScreen(screen);
+      }
+    });
+    return 1;
   }
 
   private static int execute(CommandDispatcher<CommandSourceStack> dispatcher, FabricClientCommandSource source, String input) {

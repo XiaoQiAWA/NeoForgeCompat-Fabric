@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.trading.MerchantOffer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +22,7 @@ public abstract class VillagerMixin {
   private void neocompat$fireVillagerTrades(ServerLevel level, CallbackInfo ci) {
     Villager self = (Villager) (Object) this;
     VillagerData data = self.getVillagerData();
-    VillagerTradesEvent event = new VillagerTradesEvent(data.profession().value());
+    VillagerTradesEvent event = new VillagerTradesEvent(data.profession().unwrapKey().orElse(VillagerProfession.NONE));
     NeoForgeRegistrationBridge.post(event);
 
     List<ItemListing> listings = event.getTrades().get(data.level());

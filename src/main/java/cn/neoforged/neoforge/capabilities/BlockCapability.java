@@ -74,9 +74,24 @@ public final class BlockCapability<T, C> {
     }
     BlockCapabilityProvider<T, C> provider = providers.get(state.getBlock());
     if (provider == null) {
+      if (this == Capabilities.ItemHandler.BLOCK) {
+        @SuppressWarnings("unchecked")
+        T bridged = (T) bridgeLegacyItemHandler(level, pos, state, blockEntity, context);
+        return bridged;
+      }
       return null;
     }
     return provider.getCapability(level, pos, state, blockEntity, context);
+  }
+
+  /** 旧式 ItemHandler 能力没有显式提供者时，从新版 Transfer API 能力桥接。 */
+  @Nullable
+  private static cn.neoforged.neoforge.items.IItemHandler bridgeLegacyItemHandler(
+      Level level, BlockPos pos, @Nullable BlockState state, @Nullable BlockEntity blockEntity, Object context) {
+    @SuppressWarnings("unchecked")
+    var transfer = Capabilities.Item.BLOCK.getCapability(level, pos, state, blockEntity,
+        context instanceof net.minecraft.core.Direction direction ? direction : null);
+    return transfer == null ? null : new cn.neoforged.neoforge.items.wrapper.ResourceHandlerItemHandler(transfer);
   }
 
   @Override

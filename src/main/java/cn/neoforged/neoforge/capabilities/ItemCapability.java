@@ -48,7 +48,19 @@ public final class ItemCapability<T, C> {
   @Nullable
   public T getCapability(ItemStack stack, C context) {
     ItemCapabilityProvider<T, C> provider = providers.get(stack.getItem());
-    return provider == null ? null : provider.getCapability(stack, context);
+    if (provider == null) {
+      if (this == Capabilities.ItemHandler.ITEM && !stack.isEmpty()) {
+        var transfer = Capabilities.Item.ITEM.getCapability(stack,
+            cn.neoforged.neoforge.transfer.access.ItemAccess.forStack(stack));
+        if (transfer != null) {
+          @SuppressWarnings("unchecked")
+          T bridged = (T) new cn.neoforged.neoforge.items.wrapper.ResourceHandlerItemHandler(transfer);
+          return bridged;
+        }
+      }
+      return null;
+    }
+    return provider.getCapability(stack, context);
   }
 
   @Nullable

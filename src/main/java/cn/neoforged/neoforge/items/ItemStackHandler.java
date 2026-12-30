@@ -3,7 +3,7 @@ package cn.neoforged.neoforge.items;
 import net.minecraft.world.item.ItemStack;
 
 /**  NeoForge 兼容层：基于物品栈数组的处理器。 */
-public class ItemStackHandler implements IItemHandler {
+public class ItemStackHandler implements IItemHandlerModifiable {
   private final ItemStack[] stacks;
   private final int slotLimit;
 
@@ -32,6 +32,12 @@ public class ItemStackHandler implements IItemHandler {
   @Override
   public ItemStack getStackInSlot(int slot) {
     return stacks[slot];
+  }
+
+  @Override
+  public void setStackInSlot(int slot, ItemStack stack) {
+    this.stacks[slot] = stack;
+    onContentsChanged(slot);
   }
 
   @Override

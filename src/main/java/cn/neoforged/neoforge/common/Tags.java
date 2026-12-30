@@ -34,6 +34,8 @@ public final class Tags {
     public static final TagKey<Block> NEEDS_GOLD_TOOL = neoforgeBlockTag("needs_gold_tool");
     public static final TagKey<Block> NEEDS_NETHERITE_TOOL = neoforgeBlockTag("needs_netherite_tool");
 
+    // (Freecode) 26.4: Quark 潜影盒打包需要箱子方块标签
+    public static final TagKey<Block> CHESTS = blockTag("chests");
     public static final TagKey<Block> FENCE_GATES_WOODEN = blockTag("fence_gates/wooden");
     public static final TagKey<Block> FENCES_WOODEN = blockTag("fences/wooden");
     public static final TagKey<Block> FENCES = blockTag("fences");
@@ -44,6 +46,8 @@ public final class Tags {
     public static final TagKey<Block> GLASS_PANES = blockTag("glass_panes");
     public static final TagKey<Block> ORE_RATES_SINGULAR = blockTag("ore_rates/singular");
     public static final TagKey<Block> ORES_GOLD = blockTag("ores/gold");
+    // (Freecode) 26.4: 补齐 Quark 等模组使用的钻石矿方块标签
+    public static final TagKey<Block> ORES_DIAMOND = blockTag("ores/diamond");
     public static final TagKey<Block> ORES_IN_GROUND_NETHERRACK = blockTag("ores_in_ground/netherrack");
     public static final TagKey<Block> ORES = blockTag("ores");
     public static final TagKey<Block> STORAGE_BLOCKS_NETHERITE = blockTag("storage_blocks/netherite");
@@ -84,6 +88,9 @@ public final class Tags {
     public static final TagKey<Item> END_STONES = itemTag("end_stones");
     public static final TagKey<Item> ENDER_PEARLS = itemTag("ender_pearls");
     public static final TagKey<Item> FEATHERS = itemTag("feathers");
+    // (Freecode) 26.4: 补齐 Quark 等模组使用的通用附魔标签
+    public static final TagKey<Item> ENCHANTABLES = itemTag("enchantables");
+    public static final TagKey<Item> ENCHANTING_FUELS = itemTag("enchanting_fuels");
     public static final TagKey<Item> FENCE_GATES_WOODEN = itemTag("fence_gates/wooden");
     public static final TagKey<Item> FENCES_WOODEN = itemTag("fences/wooden");
     public static final TagKey<Item> GEMS_AMETHYST = itemTag("gems/amethyst");

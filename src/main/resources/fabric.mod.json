@@ -57,7 +57,8 @@
         "cn/neoforged/neoforge/common/extensions/ContainerExtension"
       ],
       "net/minecraft/world/level/Level": [
-        "cn/neoforged/neoforge/common/extensions/ILevelExtension"
+        "cn/neoforged/neoforge/common/extensions/ILevelExtension",
+        "cn/neoforged/neoforge/common/extensions/ILevelCapabilityExtension"
       ],
       "net/minecraft/client/renderer/blockentity/BlockEntityRenderer": [
         "cn/neoforged/neoforge/client/extensions/IBlockEntityRendererExtension<TT;>"

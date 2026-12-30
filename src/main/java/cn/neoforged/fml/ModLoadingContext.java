@@ -33,6 +33,11 @@ public final class ModLoadingContext {
     }
   }
 
+  // (Freecode) 兼容层：注册 NeoForge 扩展点，由当前活动模组容器保存
+  public <T> void registerExtensionPoint(Class<? extends T> point, java.util.function.Supplier<T> supplier) {
+    getActiveContainer().registerExtensionPoint(point, supplier);
+  }
+
   public static void withModId(String modId, Runnable action) {
     Optional<cn.neoforged.fml.ModContainer> previous = Optional.ofNullable(ACTIVE.get());
     ACTIVE.set(cn.neoforged.fml.ModContainer.forId(modId).orElse(null));

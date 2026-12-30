@@ -87,6 +87,8 @@ public final class CompatClientInitializer implements ClientModInitializer {
     NeoForgeRegistrationBridge.post(new EntityRenderersEvent.RegisterLayerDefinitions());
     NeoForgeRegistrationBridge.post(new EntityRenderersEvent.CreateSkullModels(
         SkullModelCompat.models(), SkullBlockRenderer.SKIN_BY_TYPE));
+    // 粒子提供器必须在客户端注册表冻结前注册，否则资源重载时会因找不到提供器而崩溃
+    NeoForgeRegistrationBridge.post(cn.neoforged.neoforge.client.event.RegisterParticleProvidersEvent.create());
     AddClientReloadListenersEvent reloadListeners = new AddClientReloadListenersEvent();
     NeoForgeRegistrationBridge.post(reloadListeners);
     reloadListeners.getRegistry().forEach((id, listener) ->

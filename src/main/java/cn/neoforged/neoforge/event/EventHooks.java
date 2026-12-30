@@ -86,6 +86,13 @@ public final class EventHooks {
     return event.canHarvest();
   }
 
+  /** (Freecode) 26.4: 广播挖掘速度事件，供自定义挖掘速度计算使用。 */
+  public static float getBreakSpeed(Player player, BlockState state, float speed, @Nullable BlockPos pos) {
+    PlayerEvent.BreakSpeed event = new PlayerEvent.BreakSpeed(player, state, speed, pos);
+    NeoForge.EVENT_BUS.post(event);
+    return event.isCanceled() ? 0.0F : event.getNewSpeed();
+  }
+
   /** 玩家合成完成事件，返回可能被参与者替换的结果物品。 */
   public static ItemStack firePlayerCraftingEvent(Player player, ItemStack crafted, Container craftMatrix) {
     PlayerEvent.ItemCraftedEvent event = new PlayerEvent.ItemCraftedEvent(player, crafted, craftMatrix);
@@ -258,5 +265,24 @@ public final class EventHooks {
   /**  生物转换完成后广播 {@code LivingConversionEvent.Post}。 */
   public static void onLivingConvert(LivingEntity entity, LivingEntity outcome) {
     NeoForge.EVENT_BUS.post(new cn.neoforged.neoforge.event.entity.living.LivingConversionEvent.Post(entity, outcome));
+  }
+
+  /** (Freecode) 兼容层：通知相邻方块前广播可取消的 NeighborNotifyEvent。 */
+  public static cn.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent onNeighborNotify(
+      net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockState state,
+      java.util.EnumSet<net.minecraft.core.Direction> notifiedSides, boolean forceRedstoneUpdate) {
+    cn.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent event =
+        new cn.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent(level, pos, state, notifiedSides, forceRedstoneUpdate);
+    NeoForge.EVENT_BUS.post(event);
+    return event;
+  }
+
+  /** (Freecode) 26.4: 流体相遇生成新方块（圆石/黑曜石等）时广播事件，返回改写后的新状态。 */
+  public static BlockState fireFluidPlaceBlockEvent(net.minecraft.world.level.LevelAccessor level, BlockPos pos,
+                                                    BlockPos liquidPos, BlockState newState) {
+    cn.neoforged.neoforge.event.level.BlockEvent.FluidPlaceBlockEvent event =
+        new cn.neoforged.neoforge.event.level.BlockEvent.FluidPlaceBlockEvent(level, pos, liquidPos, level.getBlockState(pos), newState);
+    NeoForge.EVENT_BUS.post(event);
+    return event.getNewState();
   }
 }
