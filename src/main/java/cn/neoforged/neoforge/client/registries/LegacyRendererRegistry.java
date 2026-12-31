@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /**
- * (Freecode) 26.4 把实体/方块实体渲染器改为客户端注册表引导注册。
+ *  26.4 把实体/方块实体渲染器改为客户端注册表引导注册。
  * 兼容层保留旧式“按类型注册”入口，在客户端初始化阶段写入尚未冻结的注册表。
  */
 public final class LegacyRendererRegistry {

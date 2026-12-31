@@ -1,112 +1,293 @@
 package cn.neoforged.neoforge.attachment;
 
-import com.mojang.serialization.Codec;
+import com.google.common.base.Predicates;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import cn.neoforged.neoforge.common.util.ValueIOSerializable;
 
 import javax.annotation.Nullable;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-/** NeoForge 兼容层：实体/方块实体附件类型。 */
-public class AttachmentType<T> {
-  private final Function<Object, T> factory;
-  @Nullable
-  private final Codec<T> codec;
-  @Nullable
-  private final StreamCodec<RegistryFriendlyByteBuf, T> syncCodec;
-  private final boolean copyOnDeath;
-  private final boolean valueIoSerializable;
-
-  private AttachmentType(Function<Object, T> factory, @Nullable Codec<T> codec,
-                         @Nullable StreamCodec<RegistryFriendlyByteBuf, T> syncCodec, boolean copyOnDeath,
-                         boolean valueIoSerializable) {
-    this.factory = factory;
-    this.codec = codec;
-    this.syncCodec = syncCodec;
-    this.copyOnDeath = copyOnDeath;
-    this.valueIoSerializable = valueIoSerializable;
-  }
-
-  public static <T> Builder<T> builder(Supplier<T> supplier) {
-    return new Builder<>(holder -> supplier.get());
-  }
-
-  /** 可序列化附件：通过 {@link ValueIOSerializable} 的 ValueInput/ValueOutput 写入存档。 */
-  public static <T extends ValueIOSerializable> Builder<T> serializable(Supplier<T> supplier) {
-    Builder<T> builder = new Builder<>(holder -> supplier.get());
-    builder.valueIoSerializable = true;
-    return builder;
-  }
-
-  /** 可序列化附件：允许附件捕获持有者引用。 */
-  public static <T extends ValueIOSerializable> Builder<T> serializable(Function<Object, T> factory) {
-    Builder<T> builder = new Builder<>(factory);
-    builder.valueIoSerializable = true;
-    return builder;
-  }
-
-  public static <T> Builder<T> builder(Function<Object, T> factory) {
-    return new Builder<>(factory);
-  }
-
-  public T create(Object holder) {
-    return factory.apply(holder);
-  }
-
-  /** 该附件的持久化编解码器，未配置序列化时为 {@code null}。 */
-  @Nullable
-  public Codec<T> codec() {
-    return codec;
-  }
-
-  /** 该附件的网络同步编解码器，未配置同步时为 {@code null}。 */
-  @Nullable
-  public StreamCodec<RegistryFriendlyByteBuf, T> syncCodec() {
-    return syncCodec;
-  }
-
-  /** 是否在持有者死亡时复制到新持有者（例如玩家重生）。 */
-  public boolean copyOnDeath() {
-    return copyOnDeath;
-  }
-
-  /** 是否通过 {@link ValueIOSerializable} 进行持久化。 */
-  public boolean isValueIoSerializable() {
-    return valueIoSerializable;
-  }
-
-  public static class Builder<T> {
-    private final Function<Object, T> factory;
+/**
+ * Represents a data attachment type: some data that can be added to any object implementing {@link IAttachmentHolder}.
+ *
+ * <p>Data attachment types must be registered to {@code NeoForgeRegistries.Keys.ATTACHMENT_TYPES the registry}.
+ */
+public final class AttachmentType<T> {
+    final Function<IAttachmentHolder, T> defaultValueSupplier;
     @Nullable
-    private Codec<T> codec;
+    final IAttachmentSerializer<T> serializer;
+    final boolean copyOnDeath;
+    final IAttachmentCopyHandler<T> copyHandler;
     @Nullable
-    private StreamCodec<RegistryFriendlyByteBuf, T> syncCodec;
-    private boolean copyOnDeath;
-    private boolean valueIoSerializable;
+    AttachmentSyncHandler<T> syncHandler;
 
-    private Builder(Function<Object, T> factory) {
-      this.factory = factory;
+    private AttachmentType(Builder<T> builder) {
+        this.defaultValueSupplier = builder.defaultValueSupplier;
+        this.serializer = builder.serializer;
+        this.copyOnDeath = builder.copyOnDeath;
+        this.copyHandler = builder.copyHandler != null ? builder.copyHandler : defaultCopyHandler(serializer);
+        this.syncHandler = builder.syncHandler;
     }
 
-    public Builder<T> serialize(Codec<T> codec) {
-      this.codec = codec;
-      return this;
+    private static <T> IAttachmentCopyHandler<T> defaultCopyHandler(@Nullable IAttachmentSerializer<T> serializer) {
+        if (serializer == null) {
+            return (attachment, holder, provider) -> {
+                throw new UnsupportedOperationException("Cannot copy non-serializable attachments");
+            };
+        }
+        return (attachment, holder, provider) -> {
+            ProblemReporter.Collector reporter = new ProblemReporter.Collector();
+            var output = TagValueOutput.createWithContext(reporter, provider);
+            if (!serializer.write(attachment, output)) {
+                return null;
+            }
+            if (reporter.hasAnyProblems()) {
+                throw new IllegalArgumentException("Attachment failed to serialise during copy: " + reporter.getReport());
+            }
+
+            reporter = new ProblemReporter.Collector();
+            var input = TagValueInput.create(reporter, provider, output.buildResult());
+            var attach = serializer.read(holder, input);
+            if (reporter.hasAnyProblems()) {
+                throw new IllegalArgumentException("Attachment failed to deserialise during copy: " + reporter.getReport());
+            }
+            return attach;
+        };
     }
 
-    public Builder<T> sync(StreamCodec<RegistryFriendlyByteBuf, T> syncCodec) {
-      this.syncCodec = syncCodec;
-      return this;
+    /**
+     * Creates a builder for an attachment type.
+     *
+     * <p>See {@link #builder(Function)} for attachments that want to capture a reference to their holder.
+     *
+     * @param defaultValueSupplier A supplier for a new default value of this attachment type.
+     */
+    public static <T> Builder<T> builder(Supplier<T> defaultValueSupplier) {
+        return builder(holder -> defaultValueSupplier.get());
     }
 
-    public Builder<T> copyOnDeath() {
-      this.copyOnDeath = true;
-      return this;
+    /**
+     * Creates a builder for an attachment type.
+     *
+     * <p>This overload allows capturing a reference to the {@link IAttachmentHolder} for the attachment.
+     * To obtain a specific subtype, the holder can be cast.
+     * If the holder is of the wrong type, the constructor should throw an exception.
+     * See {@link #builder(Supplier)} for an overload that does not capture the holder.
+     *
+     * @param defaultValueConstructor A constructor for a new default value of this attachment type.
+     */
+    public static <T> Builder<T> builder(Function<IAttachmentHolder, T> defaultValueConstructor) {
+        return new Builder<>(defaultValueConstructor);
     }
 
-    public AttachmentType<T> build() {
-      return new AttachmentType<>(factory, codec, syncCodec, copyOnDeath, valueIoSerializable);
+    /**
+     * Create a builder for an attachment type that uses {@link ValueIOSerializable} for serialization.
+     * Other kinds of serialization can be implemented using {@link #builder(Supplier)} and {@link Builder#serialize(IAttachmentSerializer)}.
+     *
+     * <p>See {@link #serializable(Function)} for attachments that want to capture a reference to their holder.
+     */
+    public static <T extends ValueIOSerializable> Builder<T> serializable(Supplier<T> defaultValueSupplier) {
+        return serializable(holder -> defaultValueSupplier.get());
     }
-  }
+
+    /**
+     * Create a builder for an attachment type that uses {@link ValueIOSerializable} for serialization.
+     *
+     * <p>This overload allows capturing a reference to the {@link IAttachmentHolder} for the attachment.
+     */
+    public static <T extends ValueIOSerializable> Builder<T> serializable(Function<IAttachmentHolder, T> defaultValueConstructor) {
+        return builder(defaultValueConstructor).serialize(new IAttachmentSerializer<>() {
+            @Override
+            public T read(IAttachmentHolder holder, ValueInput input) {
+                var ret = defaultValueConstructor.apply(holder);
+                ret.deserialize(input);
+                return ret;
+            }
+
+            @Override
+            public boolean write(T attachment, ValueOutput output) {
+                attachment.serialize(output);
+                return true;
+            }
+        });
+    }
+
+    /** 返回附件的默认值工厂（供 holder 之外的桥接代码使用）。 */
+    public T create(IAttachmentHolder holder) {
+        return defaultValueSupplier.apply(holder);
+    }
+
+    /** 该附件的序列化器，未配置时为 {@code null}。 */
+    @Nullable
+    public IAttachmentSerializer<T> serializer() {
+        return serializer;
+    }
+
+    /** 是否在持有者死亡时复制到新持有者（例如玩家重生）。 */
+    public boolean copyOnDeath() {
+        return copyOnDeath;
+    }
+
+    /** 该附件的同步处理器，未配置同步时为 {@code null}。 */
+    @Nullable
+    public AttachmentSyncHandler<T> syncHandler() {
+        return syncHandler;
+    }
+
+    public static class Builder<T> {
+        private final Function<IAttachmentHolder, T> defaultValueSupplier;
+        @Nullable
+        private IAttachmentSerializer<T> serializer;
+        private boolean copyOnDeath;
+        @Nullable
+        private IAttachmentCopyHandler<T> copyHandler;
+        @Nullable
+        private AttachmentSyncHandler<T> syncHandler;
+
+        private Builder(Function<IAttachmentHolder, T> defaultValueSupplier) {
+            this.defaultValueSupplier = defaultValueSupplier;
+        }
+
+        /**
+         * Requests that this attachment be persisted to disk (on the logical server side).
+         *
+         * @param serializer The serializer to use.
+         */
+        public Builder<T> serialize(IAttachmentSerializer<T> serializer) {
+            Objects.requireNonNull(serializer);
+            if (this.serializer != null)
+                throw new IllegalStateException("Serializer already set");
+
+            this.serializer = serializer;
+            return this;
+        }
+
+        /**
+         * Requests that this attachment be persisted to disk (on the logical server side), using a {@link MapCodec}.
+         *
+         * <p>Codec-based attachments cannot capture a reference to their holder.
+         *
+         * @param codec The codec to use.
+         */
+        public Builder<T> serialize(MapCodec<T> codec) {
+            return serialize(codec, Predicates.alwaysTrue());
+        }
+
+        /**
+         * Requests that this attachment be persisted to disk (on the logical server side), using a {@link MapCodec}.
+         *
+         * @param codec           The codec to use.
+         * @param shouldSerialize A check that determines whether serialization of the attachment should occur.
+         */
+        public Builder<T> serialize(MapCodec<T> codec, Predicate<? super T> shouldSerialize) {
+            Objects.requireNonNull(codec);
+            return serialize(new IAttachmentSerializer<>() {
+                @Override
+                public T read(IAttachmentHolder holder, ValueInput input) {
+                    final Optional<T> parsingResult = input.read(codec);
+                    return parsingResult.orElseThrow(() -> buildException("read"));
+                }
+
+                @Override
+                public boolean write(T attachment, ValueOutput output) {
+                    if (!shouldSerialize.test(attachment)) {
+                        return false;
+                    }
+                    output.store(codec, attachment);
+                    return true;
+                }
+
+                private RuntimeException buildException(final String operation) {
+                    return new IllegalStateException("Unable to " + operation + " attachment due to an internal codec error.");
+                }
+            });
+        }
+
+        /**
+         * Requests that this attachment be persisted when a player respawns or when a living entity is converted.
+         */
+        public Builder<T> copyOnDeath() {
+            if (this.serializer == null)
+                throw new IllegalStateException("copyOnDeath requires a serializer");
+            this.copyOnDeath = true;
+            return this;
+        }
+
+        /**
+         * Overrides the copyHandler for this attachment type.
+         *
+         * <p>The default copyHandler serializes the attachment and deserializes it again.
+         *
+         * <p>A copyHandler can only be provided for serializable attachments.
+         */
+        public Builder<T> copyHandler(IAttachmentCopyHandler<T> cloner) {
+            Objects.requireNonNull(cloner);
+            if (this.serializer == null)
+                throw new IllegalStateException("copyHandler requires a serializer");
+            this.copyHandler = cloner;
+            return this;
+        }
+
+        /**
+         * Requests that this attachment be synced to clients using the provided {@code syncHandler}.
+         */
+        public Builder<T> sync(AttachmentSyncHandler<T> syncHandler) {
+            Objects.requireNonNull(syncHandler);
+            this.syncHandler = syncHandler;
+            return this;
+        }
+
+        /**
+         * Requests that this attachment be synced to all clients that receive the holding object.
+         *
+         * <p>The full data is always written using the provided stream codec.
+         */
+        public Builder<T> sync(StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
+            return sync((holder, to) -> true, streamCodec);
+        }
+
+        /**
+         * Requests that this attachment be synced to some clients.
+         *
+         * @param sendToPlayer A predicate that determines whether the data should be sent to a specific player that receives the holding object.
+         * @see AttachmentSyncHandler#sendToPlayer
+         */
+        public Builder<T> sync(BiPredicate<IAttachmentHolder, ServerPlayer> sendToPlayer, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
+            Objects.requireNonNull(sendToPlayer);
+            Objects.requireNonNull(streamCodec);
+            return sync(new AttachmentSyncHandler<>() {
+                @Override
+                public boolean sendToPlayer(IAttachmentHolder holder, ServerPlayer to) {
+                    return sendToPlayer.test(holder, to);
+                }
+
+                @Override
+                public void write(RegistryFriendlyByteBuf buf, T attachment, boolean initialSync) {
+                    streamCodec.encode(buf, attachment);
+                }
+
+                @Override
+                public T read(IAttachmentHolder holder, RegistryFriendlyByteBuf buf, @Nullable T previousValue) {
+                    return streamCodec.decode(buf);
+                }
+            });
+        }
+
+        public AttachmentType<T> build() {
+            return new AttachmentType<>(this);
+        }
+    }
 }

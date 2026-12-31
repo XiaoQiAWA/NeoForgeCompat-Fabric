@@ -1,0 +1,118 @@
+package cn.neoforged.neoforge.registries;
+
+import com.mojang.serialization.Lifecycle;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.DefaultedMappedRegistry;
+import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import cn.neoforged.neoforge.registries.callback.AddCallback;
+import cn.neoforged.neoforge.registries.callback.BakeCallback;
+import cn.neoforged.neoforge.registries.callback.ClearCallback;
+import cn.neoforged.neoforge.registries.callback.RegistryCallback;
+import org.jspecify.annotations.Nullable;
+
+// 注意：回调在兼容层中仅保存不调用（Fabric 注册表无回调机制）
+
+public class RegistryBuilder<T> {
+    private final ResourceKey<? extends Registry<T>> registryKey;
+    private final List<RegistryCallback<T>> callbacks = new ArrayList<>();
+    @Nullable
+    private Identifier defaultKey;
+    private boolean intrusiveHolders = false;
+    private int maxId = -1;
+    private boolean sync = false;
+    private boolean registrationCheck = true;
+
+    public RegistryBuilder(ResourceKey<? extends Registry<T>> registryKey) {
+        this.registryKey = registryKey;
+    }
+
+    public RegistryBuilder<T> defaultKey(Identifier key) {
+        this.defaultKey = key;
+        return this;
+    }
+
+    public RegistryBuilder<T> defaultKey(ResourceKey<T> key) {
+        this.defaultKey = key.identifier();
+        return this;
+    }
+
+    /**
+     * @deprecated Vanilla has deprecated intrusive holders and is in the process of moving away from them,
+     *             you should not use this unless you have no better option.
+     */
+    @Deprecated
+    public RegistryBuilder<T> withIntrusiveHolders() {
+        intrusiveHolders = true;
+        return this;
+    }
+
+    public RegistryBuilder<T> callback(RegistryCallback<T> callback) {
+        this.callbacks.add(callback);
+        return this;
+    }
+
+    public RegistryBuilder<T> onAdd(AddCallback<T> callback) {
+        return this.callback(callback);
+    }
+
+    public RegistryBuilder<T> onBake(BakeCallback<T> callback) {
+        return this.callback(callback);
+    }
+
+    public RegistryBuilder<T> onClear(ClearCallback<T> callback) {
+        return this.callback(callback);
+    }
+
+    /**
+     * Sets the highest numerical id that an entry in this registry
+     * is <i>allowed</i> to use.
+     * Must be greater than or equal to zero.
+     *
+     * @param maxId the highest numerical id
+     */
+    public RegistryBuilder<T> maxId(int maxId) {
+        if (maxId < 0)
+            throw new IllegalArgumentException("maxId must be greater than or equal to zero");
+        this.maxId = maxId;
+        return this;
+    }
+
+    /**
+     * Sets whether this registry should have its numerical IDs synced to clients.
+     * Default: {@code false}.
+     */
+    public RegistryBuilder<T> sync(boolean sync) {
+        this.sync = sync;
+        return this;
+    }
+
+    /**
+     * Disables the safeguard that ensures this registry is registered to {@link NewRegistryEvent} in due time.
+     * <b>DO NOT CALL THIS METHOD UNLESS YOU KNOW WHAT YOU ARE DOING.</b>
+     */
+    public RegistryBuilder<T> disableRegistrationCheck() {
+        this.registrationCheck = false;
+        return this;
+    }
+
+    /**
+     * Creates a new registry from this builder.
+     * Use {@link NewRegistryEvent#create(RegistryBuilder)} to not have to call this manually.
+     * All created registries must be registered, see {@link NewRegistryEvent#register(Registry)}.
+     *
+     * @return the created registry
+     * @see NewRegistryEvent#register(Registry)
+     */
+    public Registry<T> create() {
+        // 兼容层：回调/同步/maxId 为 NeoForge 内部机制，Fabric 上仅创建注册表本身
+        @SuppressWarnings("deprecation")
+        MappedRegistry<T> registry = this.defaultKey != null
+                ? new DefaultedMappedRegistry<>(this.defaultKey.toString(), this.registryKey, Lifecycle.stable(), intrusiveHolders)
+                : new MappedRegistry<>(this.registryKey, Lifecycle.stable(), intrusiveHolders);
+        return registry;
+    }
+}

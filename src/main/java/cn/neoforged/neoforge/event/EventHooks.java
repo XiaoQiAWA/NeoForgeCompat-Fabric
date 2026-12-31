@@ -86,7 +86,7 @@ public final class EventHooks {
     return event.canHarvest();
   }
 
-  /** (Freecode) 26.4: 广播挖掘速度事件，供自定义挖掘速度计算使用。 */
+  /**  26.4: 广播挖掘速度事件，供自定义挖掘速度计算使用。 */
   public static float getBreakSpeed(Player player, BlockState state, float speed, @Nullable BlockPos pos) {
     PlayerEvent.BreakSpeed event = new PlayerEvent.BreakSpeed(player, state, speed, pos);
     NeoForge.EVENT_BUS.post(event);
@@ -267,7 +267,7 @@ public final class EventHooks {
     NeoForge.EVENT_BUS.post(new cn.neoforged.neoforge.event.entity.living.LivingConversionEvent.Post(entity, outcome));
   }
 
-  /** (Freecode) 兼容层：通知相邻方块前广播可取消的 NeighborNotifyEvent。 */
+  /**  兼容层：通知相邻方块前广播可取消的 NeighborNotifyEvent。 */
   public static cn.neoforged.neoforge.event.level.BlockEvent.NeighborNotifyEvent onNeighborNotify(
       net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockState state,
       java.util.EnumSet<net.minecraft.core.Direction> notifiedSides, boolean forceRedstoneUpdate) {
@@ -277,12 +277,31 @@ public final class EventHooks {
     return event;
   }
 
-  /** (Freecode) 26.4: 流体相遇生成新方块（圆石/黑曜石等）时广播事件，返回改写后的新状态。 */
+  /**  26.4: 流体相遇生成新方块（圆石/黑曜石等）时广播事件，返回改写后的新状态。 */
   public static BlockState fireFluidPlaceBlockEvent(net.minecraft.world.level.LevelAccessor level, BlockPos pos,
                                                     BlockPos liquidPos, BlockState newState) {
     cn.neoforged.neoforge.event.level.BlockEvent.FluidPlaceBlockEvent event =
         new cn.neoforged.neoforge.event.level.BlockEvent.FluidPlaceBlockEvent(level, pos, liquidPos, level.getBlockState(pos), newState);
     NeoForge.EVENT_BUS.post(event);
     return event.getNewState();
+  }
+
+  /**
+   * 查询附魔等级并广播 {@code GetEnchantmentLevelEvent}，允许模组修改特定物品的附魔等级。
+   *
+   * @param level 原始附魔等级
+   * @param stack 被查询的物品实例
+   * @param ench  被查询的附魔
+   * @return 事件处理后的附魔等级
+   */
+  public static int getEnchantmentLevelSpecific(int level, net.minecraft.world.item.ItemInstance stack,
+                                                net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> ench) {
+    var enchantments = new net.minecraft.world.item.enchantment.ItemEnchantments.Mutable(
+        net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY);
+    enchantments.set(ench, level);
+    var event = new cn.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent(
+        stack, enchantments, ench, null);
+    NeoForge.EVENT_BUS.post(event);
+    return enchantments.getLevel(ench);
   }
 }

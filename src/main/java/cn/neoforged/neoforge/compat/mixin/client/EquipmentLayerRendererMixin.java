@@ -23,7 +23,7 @@ public abstract class EquipmentLayerRendererMixin {
     return IClientItemExtensions.of(itemStack).getGenericArmorModel(itemStack, layerType, model);
   }
 
-  // (Freecode) 26.4: 允许 IClientItemExtensions 覆盖装备层的贴图位置
+  //  26.4: 允许 IClientItemExtensions 覆盖装备层的贴图位置
   @ModifyExpressionValue(
       method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)I",
       at = @At(value = "INVOKE", target = "Ljava/util/function/Function;apply(Ljava/lang/Object;)Ljava/lang/Object;"))

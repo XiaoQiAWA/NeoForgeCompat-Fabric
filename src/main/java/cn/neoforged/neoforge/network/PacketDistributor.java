@@ -13,12 +13,12 @@ public final class PacketDistributor {
   private PacketDistributor() {
   }
 
-  // (DeepSeek) 26.4: 补齐 NeoForge PacketDistributor 的客户端发包入口；ClientPlayNetworking 只在客户端调用时才会被加载
+  //  26.4: 补齐 NeoForge PacketDistributor 的客户端发包入口；ClientPlayNetworking 只在客户端调用时才会被加载
   public static void sendToServer(CustomPacketPayload payload) {
     net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(payload);
   }
 
-  // (DeepSeek) 26.4: 向当前服务器上的所有玩家广播（对应 NeoForge PacketDistributor.sendToAllPlayers）
+  //  26.4: 向当前服务器上的所有玩家广播（对应 NeoForge PacketDistributor.sendToAllPlayers）
   public static void sendToAllPlayers(CustomPacketPayload payload, CustomPacketPayload... payloads) {
     if (ServerHolder.SERVER == null) {
       return;
@@ -28,7 +28,7 @@ public final class PacketDistributor {
     }
   }
 
-  // (DeepSeek) 26.4: 由服务端生命周期事件维护的服务器引用，供广播使用
+  //  26.4: 由服务端生命周期事件维护的服务器引用，供广播使用
   private static final class ServerHolder {
     private static volatile net.minecraft.server.MinecraftServer SERVER;
 

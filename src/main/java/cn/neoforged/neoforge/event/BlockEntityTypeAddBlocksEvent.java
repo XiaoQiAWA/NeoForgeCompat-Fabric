@@ -26,7 +26,7 @@ public class BlockEntityTypeAddBlocksEvent extends Event {
   }
 
   /**
-   * (Freecode) 新增：直接为已有方块实体类型追加有效方块（不需要事件实例）。
+   *  新增：直接为已有方块实体类型追加有效方块（不需要事件实例）。
    */
   public static void addBlocks(BlockEntityType<?> type, Block... blocks) {
     Set<Block> extra = EXTRA.computeIfAbsent(type, key -> new LinkedHashSet<>());

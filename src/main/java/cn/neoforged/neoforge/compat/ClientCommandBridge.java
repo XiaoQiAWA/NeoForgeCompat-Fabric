@@ -32,7 +32,7 @@ public final class ClientCommandBridge {
 
   /** 注册 Fabric 客户端命令回调。 */
   public static void register() {
-    // (Freecode) 兼容层：/neoforge config <modid> 打开已注册的 IConfigScreenFactory 配置界面
+    //  兼容层：/neoforge config <modid> 打开已注册的 IConfigScreenFactory 配置界面
     ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
       try {
         dispatcher.register(ClientCommands.literal("neoforge")
@@ -65,7 +65,7 @@ public final class ClientCommandBridge {
     }
   }
 
-  // (Freecode) 兼容层：按模组 id 打开通过扩展点注册的配置屏
+  //  兼容层：按模组 id 打开通过扩展点注册的配置屏
   private static int openConfigScreen(String modId) {
     var factory = cn.neoforged.fml.ModContainer.forId(modId)
         .flatMap(container -> container.getExtensionPoint(cn.neoforged.neoforge.client.gui.IConfigScreenFactory.class));

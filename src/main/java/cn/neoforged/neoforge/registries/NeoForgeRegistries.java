@@ -30,6 +30,10 @@ public final class NeoForgeRegistries {
       ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("neoforge", "fluid_ingredient_types"));
     public static final ResourceKey<Registry<com.mojang.serialization.MapCodec<? extends cn.neoforged.neoforge.common.loot.IGlobalLootModifier>>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
       ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("neoforge", "global_loot_modifier_serializers"));
+    public static final ResourceKey<Registry<com.mojang.serialization.MapCodec<? extends cn.neoforged.neoforge.common.world.StructureModifier>>> STRUCTURE_MODIFIER_SERIALIZERS =
+      ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("neoforge", "structure_modifier_serializers"));
+    public static final ResourceKey<Registry<cn.neoforged.neoforge.common.world.StructureModifier>> STRUCTURE_MODIFIERS =
+      ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath("neoforge", "structure_modifier"));
 
     private Keys() {
     }

@@ -202,6 +202,24 @@ public final class NeoForgeRegistrationBridge {
     }
   }
 
+  /** 查询附件类型的注册表 ID，未注册时返回 {@code null}。 */
+  @SuppressWarnings("unchecked")
+  public static net.minecraft.resources.Identifier getAttachmentTypeId(cn.neoforged.neoforge.attachment.AttachmentType<?> type) {
+    for (Map.Entry<net.minecraft.resources.Identifier, ?> entry : CustomRegistries
+        .values((ResourceKey<? extends Registry<cn.neoforged.neoforge.attachment.AttachmentType<?>>>) (ResourceKey) NeoForgeRegistries.Keys.ATTACHMENT_TYPES).entrySet()) {
+      if (entry.getValue() == type) {
+        return entry.getKey();
+      }
+    }
+    return null;
+  }
+
+  /** 按注册表 ID 查询附件类型，未注册时返回 {@code null}。 */
+  @SuppressWarnings("unchecked")
+  public static cn.neoforged.neoforge.attachment.AttachmentType<?> getAttachmentType(net.minecraft.resources.Identifier id) {
+    return CustomRegistries.get(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, id).orElse(null);
+  }
+
   /** 客户端模组在入口点登记初始化回调，等所有模组加载完成、注册表冻结前执行。 */
   public static void addClientSetupHook(Runnable hook) {
     clientSetupHook = hook;

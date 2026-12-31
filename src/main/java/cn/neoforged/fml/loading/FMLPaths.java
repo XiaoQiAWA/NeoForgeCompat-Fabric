@@ -11,6 +11,11 @@ public final class FMLPaths {
   public static final Supplier<Path> CONFIGDIR = () -> FabricLoader.getInstance().getConfigDir();
   public static final Supplier<Path> MODSDIR = () -> GAMEDIR.get().resolve("mods");
 
+  /** {@return 游戏目录（NeoForge 兼容 API）} */
+  public static Path getGameDir() {
+    return GAMEDIR.get();
+  }
+
   private FMLPaths() {
   }
 }

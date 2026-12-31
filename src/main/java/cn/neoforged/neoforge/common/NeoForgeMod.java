@@ -31,6 +31,11 @@ public final class NeoForgeMod {
       SLOT_DISPLAY_TYPES.register("fluid_stack", () -> new net.minecraft.world.item.crafting.display.SlotDisplay.Type<>(
           cn.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay.MAP_CODEC,
           cn.neoforged.neoforge.fluids.crafting.display.FluidStackSlotDisplay.STREAM_CODEC));
+  public static final DeferredHolder<net.minecraft.world.item.crafting.display.SlotDisplay.Type<?>,
+      net.minecraft.world.item.crafting.display.SlotDisplay.Type<cn.neoforged.neoforge.fluids.crafting.display.FluidTagSlotDisplay>> FLUID_TAG_SLOT_DISPLAY =
+      SLOT_DISPLAY_TYPES.register("fluid_tag", () -> new net.minecraft.world.item.crafting.display.SlotDisplay.Type<>(
+          cn.neoforged.neoforge.fluids.crafting.display.FluidTagSlotDisplay.MAP_CODEC,
+          cn.neoforged.neoforge.fluids.crafting.display.FluidTagSlotDisplay.STREAM_CODEC));
 
   /**
    * 游泳速度乘数属性。
@@ -65,6 +70,35 @@ public final class NeoForgeMod {
               ).fieldOf("spawners").forGetter(cn.neoforged.neoforge.common.world.BiomeModifiers.AddSpawnsBiomeModifier::spawners))
               .apply(builder, cn.neoforged.neoforge.common.world.BiomeModifiers.AddSpawnsBiomeModifier::new)));
 
+  private static final DeferredRegister<com.mojang.serialization.MapCodec<? extends cn.neoforged.neoforge.common.world.StructureModifier>> STRUCTURE_MODIFIER_SERIALIZERS =
+      DeferredRegister.create(cn.neoforged.neoforge.registries.NeoForgeRegistries.Keys.STRUCTURE_MODIFIER_SERIALIZERS, MOD_ID);
+
+  public static final DeferredHolder<com.mojang.serialization.MapCodec<? extends cn.neoforged.neoforge.common.world.StructureModifier>,
+      com.mojang.serialization.MapCodec<cn.neoforged.neoforge.common.world.StructureModifiers.AddSpawnsStructureModifier>> ADD_SPAWNS_STRUCTURE_MODIFIER_TYPE =
+      STRUCTURE_MODIFIER_SERIALIZERS.register("add_spawns", () -> com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(
+          builder -> builder.group(
+              cn.neoforged.neoforge.common.world.StructureModifier.STRUCTURE_SET_CODEC.fieldOf("structures").forGetter(cn.neoforged.neoforge.common.world.StructureModifiers.AddSpawnsStructureModifier::structures),
+              net.minecraft.util.random.WeightedList.<net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData>codec(net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData.CODEC).fieldOf("spawners").forGetter(cn.neoforged.neoforge.common.world.StructureModifiers.AddSpawnsStructureModifier::spawners))
+              .apply(builder, cn.neoforged.neoforge.common.world.StructureModifiers.AddSpawnsStructureModifier::new)));
+
+  public static final DeferredHolder<com.mojang.serialization.MapCodec<? extends cn.neoforged.neoforge.common.world.StructureModifier>,
+      com.mojang.serialization.MapCodec<cn.neoforged.neoforge.common.world.StructureModifiers.RemoveSpawnsStructureModifier>> REMOVE_SPAWNS_STRUCTURE_MODIFIER_TYPE =
+      STRUCTURE_MODIFIER_SERIALIZERS.register("remove_spawns", () -> com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(
+          builder -> builder.group(
+              cn.neoforged.neoforge.common.world.StructureModifier.STRUCTURE_SET_CODEC.fieldOf("structures").forGetter(cn.neoforged.neoforge.common.world.StructureModifiers.RemoveSpawnsStructureModifier::structures),
+              net.minecraft.core.registries.codec.RegistryCodecs.holderSet(net.minecraft.core.registries.Registries.ENTITY_TYPE).fieldOf("entity_types").forGetter(cn.neoforged.neoforge.common.world.StructureModifiers.RemoveSpawnsStructureModifier::entityTypes))
+              .apply(builder, cn.neoforged.neoforge.common.world.StructureModifiers.RemoveSpawnsStructureModifier::new)));
+
+  public static final DeferredHolder<com.mojang.serialization.MapCodec<? extends cn.neoforged.neoforge.common.world.StructureModifier>,
+      com.mojang.serialization.MapCodec<cn.neoforged.neoforge.common.world.StructureModifiers.ClearSpawnsStructureModifier>> CLEAR_SPAWNS_STRUCTURE_MODIFIER_TYPE =
+      STRUCTURE_MODIFIER_SERIALIZERS.register("clear_spawns", () -> com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(
+          builder -> builder.group(
+              cn.neoforged.neoforge.common.world.StructureModifier.STRUCTURE_SET_CODEC.fieldOf("structures").forGetter(cn.neoforged.neoforge.common.world.StructureModifiers.ClearSpawnsStructureModifier::structures),
+              net.minecraft.world.entity.MobCategory.CODEC.listOf().xmap(
+                  list -> java.util.Set.copyOf(list),
+                  set -> java.util.List.copyOf(set)).fieldOf("categories").forGetter(cn.neoforged.neoforge.common.world.StructureModifiers.ClearSpawnsStructureModifier::categories))
+              .apply(builder, cn.neoforged.neoforge.common.world.StructureModifiers.ClearSpawnsStructureModifier::new)));
+
   private static final DeferredRegister<cn.neoforged.neoforge.common.crafting.IngredientType<?>> INGREDIENT_TYPES =
       DeferredRegister.create(cn.neoforged.neoforge.registries.NeoForgeRegistries.Keys.INGREDIENT_TYPES, MOD_ID);
   public static final DeferredHolder<cn.neoforged.neoforge.common.crafting.IngredientType<?>,
@@ -79,6 +113,33 @@ public final class NeoForgeMod {
       cn.neoforged.neoforge.common.crafting.IngredientType<cn.neoforged.neoforge.common.crafting.IntersectionIngredient>> INTERSECTION_INGREDIENT_TYPE =
       INGREDIENT_TYPES.register("intersection", () -> new cn.neoforged.neoforge.common.crafting.IngredientType<>(
           cn.neoforged.neoforge.common.crafting.IntersectionIngredient.CODEC));
+  public static final DeferredHolder<cn.neoforged.neoforge.common.crafting.IngredientType<?>,
+      cn.neoforged.neoforge.common.crafting.IngredientType<cn.neoforged.neoforge.common.crafting.DataComponentIngredient>> DATA_COMPONENT_INGREDIENT_TYPE =
+      INGREDIENT_TYPES.register("data_component", () -> new cn.neoforged.neoforge.common.crafting.IngredientType<>(
+          cn.neoforged.neoforge.common.crafting.DataComponentIngredient.CODEC));
+
+  private static final DeferredRegister<cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>> FLUID_INGREDIENT_TYPES =
+      DeferredRegister.create(cn.neoforged.neoforge.registries.NeoForgeRegistries.Keys.FLUID_INGREDIENT_TYPES, MOD_ID);
+  public static final DeferredHolder<cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>,
+      cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<cn.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient>> COMPOUND_FLUID_INGREDIENT_TYPE =
+      FLUID_INGREDIENT_TYPES.register("compound", () -> new cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+          cn.neoforged.neoforge.fluids.crafting.CompoundFluidIngredient.CODEC));
+  public static final DeferredHolder<cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>,
+      cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<cn.neoforged.neoforge.fluids.crafting.DifferenceFluidIngredient>> DIFFERENCE_FLUID_INGREDIENT_TYPE =
+      FLUID_INGREDIENT_TYPES.register("difference", () -> new cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+          cn.neoforged.neoforge.fluids.crafting.DifferenceFluidIngredient.CODEC));
+  public static final DeferredHolder<cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>,
+      cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<cn.neoforged.neoforge.fluids.crafting.IntersectionFluidIngredient>> INTERSECTION_FLUID_INGREDIENT_TYPE =
+      FLUID_INGREDIENT_TYPES.register("intersection", () -> new cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+          cn.neoforged.neoforge.fluids.crafting.IntersectionFluidIngredient.CODEC));
+  public static final DeferredHolder<cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>,
+      cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<cn.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient>> DATA_COMPONENT_FLUID_INGREDIENT_TYPE =
+      FLUID_INGREDIENT_TYPES.register("data_component", () -> new cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+          cn.neoforged.neoforge.fluids.crafting.DataComponentFluidIngredient.CODEC));
+  public static final DeferredHolder<cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<?>,
+      cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<cn.neoforged.neoforge.fluids.crafting.CustomDisplayFluidIngredient>> CUSTOM_DISPLAY_FLUID_INGREDIENT =
+      FLUID_INGREDIENT_TYPES.register("custom_display", () -> new cn.neoforged.neoforge.fluids.crafting.FluidIngredientType<>(
+          cn.neoforged.neoforge.fluids.crafting.CustomDisplayFluidIngredient.CODEC));
 
   private static final DeferredRegister<net.minecraft.core.component.predicates.DataComponentPredicate.Type<?>> DATA_COMPONENT_PREDICATE_TYPES =
       DeferredRegister.create(net.minecraft.core.registries.Registries.DATA_COMPONENT_PREDICATE_TYPE, MOD_ID);
@@ -95,6 +156,14 @@ public final class NeoForgeMod {
       com.mojang.serialization.MapCodec<cn.neoforged.neoforge.common.loot.LootTableIdCondition>> LOOT_TABLE_ID_CONDITION =
       LOOT_CONDITION_TYPES.register("loot_table_id",
           () -> cn.neoforged.neoforge.common.loot.LootTableIdCondition.CODEC);
+
+  private static final DeferredRegister<com.mojang.serialization.MapCodec<? extends cn.neoforged.neoforge.common.loot.IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
+      DeferredRegister.create(cn.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MOD_ID);
+  /** 兼容层：添加战利品表的全局战利品修改器序列化器。 */
+  public static final DeferredHolder<com.mojang.serialization.MapCodec<? extends cn.neoforged.neoforge.common.loot.IGlobalLootModifier>,
+      com.mojang.serialization.MapCodec<cn.neoforged.neoforge.common.loot.AddTableLootModifier>> ADD_TABLE_LOOT_MODIFIER_TYPE =
+      GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("add_table",
+          () -> cn.neoforged.neoforge.common.loot.AddTableLootModifier.CODEC);
 
   private static final DeferredRegister<net.minecraft.world.level.material.Fluid> FLUIDS =
       DeferredRegister.create(net.minecraft.core.registries.Registries.FLUID, MOD_ID);

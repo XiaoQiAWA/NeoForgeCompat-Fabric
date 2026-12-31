@@ -10,6 +10,11 @@ public final class FMLEnvironment {
   public static final boolean production = !FabricLoader.getInstance().isDevelopmentEnvironment();
   public static final boolean development = !production;
 
+  /** {@return 是否处于生产环境（非开发环境）} */
+  public static boolean isProduction() {
+    return production;
+  }
+
   private FMLEnvironment() {
   }
 

@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * NeoForge 兼容层：按世界/GameProfile 缓存假玩家。
  *
- * (Freecode) 新增：真实创建并缓存 {@link FakePlayer}。
+ *  新增：真实创建并缓存 {@link FakePlayer}。
  */
 public final class FakePlayerFactory {
   private static final Map<ServerLevel, Map<GameProfile, FakePlayer>> FAKE_PLAYERS = new HashMap<>();

@@ -416,11 +416,34 @@ public final class ModConfigSpec {
       if (content.isBlank()) {
         return result;
       }
-      for (String part : content.split(",")) {
-        String item = part.trim();
-        if (!item.isEmpty()) {
+      // (DeepSeek) 26.4: 解析 TOML 数组时正确处理引号内的逗号，避免将含逗号的字符串错误拆分
+      int i = 0;
+      while (i < content.length()) {
+        while (i < content.length() && (content.charAt(i) == ' ' || content.charAt(i) == ',')) i++;
+        if (i >= content.length()) break;
+        StringBuilder item = new StringBuilder();
+        boolean inQuote = false;
+        char quoteChar = 0;
+        while (i < content.length()) {
+          char c = content.charAt(i);
+          if (!inQuote && (c == '"' || c == '\'')) {
+            inQuote = true;
+            quoteChar = c;
+            item.append(c);
+          } else if (inQuote && c == quoteChar) {
+            inQuote = false;
+            item.append(c);
+          } else if (!inQuote && c == ',') {
+            break;
+          } else {
+            item.append(c);
+          }
+          i++;
+        }
+        String part = item.toString().trim();
+        if (!part.isEmpty()) {
           @SuppressWarnings("unchecked")
-          T converted = (T) unquote(item);
+          T converted = (T) unquote(part);
           result.add(converted);
         }
       }

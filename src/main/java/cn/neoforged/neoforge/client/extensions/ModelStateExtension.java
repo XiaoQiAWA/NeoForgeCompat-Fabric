@@ -1,0 +1,18 @@
+package cn.neoforged.neoforge.client.extensions;
+
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
+
+public interface ModelStateExtension {
+    private ModelState self() {
+        return (ModelState) this;
+    }
+
+    /**
+     * {@return whether this model state may apply a rotation that is not a multiple of 90 degrees}
+     */
+    default boolean mayApplyArbitraryRotation() {
+        ModelState self = self();
+        return !(self instanceof BlockModelRotation || self instanceof BlockModelRotation.WithUvLock);
+    }
+}

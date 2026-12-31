@@ -13,7 +13,7 @@ import java.util.UUID;
  * <p>Fabric 上没有自动构造的假玩家实现，这里提供一个真实的 {@link ServerPlayer}
  * 子类，构造时使用服务器与传入的 {@link GameProfile}。</p>
  *
- * (Freecode) 改造：支持公开构造并携带 GameProfile。
+ *  改造：支持公开构造并携带 GameProfile。
  */
 public class FakePlayer extends ServerPlayer {
   public FakePlayer(ServerLevel level, GameProfile gameProfile) {

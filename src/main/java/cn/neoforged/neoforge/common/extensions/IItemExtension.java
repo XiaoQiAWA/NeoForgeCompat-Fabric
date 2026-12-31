@@ -217,4 +217,9 @@ public interface IItemExtension {
   default boolean makesPiglinsNeutral(ItemStack stack, LivingEntity wearer) {
     return stack.is(net.minecraft.tags.ItemTags.PIGLIN_SAFE_ARMOR);
   }
+
+  /** 能否在细雪上行走（与原版皮革靴子一致）。 */
+  default boolean canWalkOnPowderedSnow(ItemStack stack, LivingEntity wearer) {
+    return stack.is(net.minecraft.world.item.Items.LEATHER_BOOTS);
+  }
 }

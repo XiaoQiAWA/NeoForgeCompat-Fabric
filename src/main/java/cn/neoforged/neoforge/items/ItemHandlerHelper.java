@@ -30,7 +30,7 @@ public final class ItemHandlerHelper {
     return !a.isEmpty() && ItemStack.isSameItemSameComponents(a, b);
   }
 
-  // (Freecode) 26.4: 真实实现——优先放入指定槽位，其次放入背包，装不下的部分掉落到地上
+  //  26.4: 真实实现——优先放入指定槽位，其次放入背包，装不下的部分掉落到地上
   public static void giveItemToPlayer(Player player, ItemStack stack, int favoredSlot) {
     if (stack.isEmpty() || player.level().isClientSide()) {
       return;

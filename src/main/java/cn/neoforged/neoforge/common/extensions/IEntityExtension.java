@@ -4,6 +4,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityFluidInteraction;
 import net.minecraft.world.entity.item.ItemEntity;
 import cn.neoforged.neoforge.attachment.AttachmentType;
+import cn.neoforged.neoforge.attachment.IAttachmentHolder;
+import cn.neoforged.neoforge.attachment.IAttachmentSerializer;
 import cn.neoforged.neoforge.capabilities.EntityCapability;
 
 import javax.annotation.Nullable;
@@ -11,7 +13,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /** 兼容层：注入到 {@link Entity} 的 NeoForge 扩展。 */
-public interface IEntityExtension {
+public interface IEntityExtension extends IAttachmentHolder {
   /** 实体的流体交互状态。 */
   default EntityFluidInteraction getFluidInteraction() {
     return ((Entity) this).fluidInteraction;
@@ -29,66 +31,73 @@ public interface IEntityExtension {
     return null;
   }
 
-  /** 读取实体上的附件数据。 */
-  @Nullable
+  /** NeoForge：从另一个实体复制附件，{@code isDeath} 时只复制标记了死亡复制的附件。 */
+  default void copyAttachmentsFrom(Entity from, boolean isDeath) {
+    cn.neoforged.neoforge.attachment.AttachmentInternals.copyEntityAttachments(from, (Entity) this, isDeath);
+  }
+
+  //
+  // IAttachmentHolder default-method bridge: mixin 实现实际存储，这里保持接口对齐 NeoForge。
+  //
+
+  @Override
+  default boolean hasAttachments() {
+    return !attachmentMap().isEmpty();
+  }
+
+  @Override
+  default boolean hasData(AttachmentType<?> type) {
+    return attachmentMap().containsKey(type);
+  }
+
+  @Override
   default <T> T getData(AttachmentType<T> type) {
-    return null;
-  }
-
-  /** 读取实体上的附件数据（与 NeoForge 一致的 Supplier 重载）。 */
-  @Nullable
-  default <T> T getData(java.util.function.Supplier<AttachmentType<T>> type) {
-    return getData(type.get());
-  }
-
-  /** 写入实体上的附件数据。 */
-  default <T> void setData(AttachmentType<T> type, T value) {
-  }
-
-  /** 写入实体上的附件数据（Supplier 重载）。 */
-  default <T> void setData(java.util.function.Supplier<AttachmentType<T>> type, T value) {
-    setData(type.get(), value);
-  }
-
-  /** 实体是否持有该附件。 */
-  default <T> boolean hasData(AttachmentType<T> type) {
-    return false;
-  }
-
-  /** 实体是否持有该附件（Supplier 重载）。 */
-  default <T> boolean hasData(java.util.function.Supplier<AttachmentType<T>> type) {
-    return hasData(type.get());
-  }
-
-  /** 移除并返回实体上的附件数据。 */
-  @Nullable
-  default <T> T removeData(AttachmentType<T> type) {
-    return null;
-  }
-
-  /** 移除并返回实体上的附件数据（Supplier 重载）。 */
-  @Nullable
-  default <T> T removeData(java.util.function.Supplier<AttachmentType<T>> type) {
-    return removeData(type.get());
-  }
-
-  /** 读取附件，不存在时用附件工厂创建并写入。 */
-  default <T> T getDataOrCreate(AttachmentType<T> type) {
-    T existing = getData(type);
+    T existing = getExistingDataOrNull(type);
     if (existing == null) {
-      existing = type.create((Entity) this);
-      setData(type, existing);
+      existing = type.create(this);
+      putAttachment(type, existing);
     }
     return existing;
   }
 
-  /** 返回实体全部附件的映射（只读视图）。 */
+  @Override
+  @Nullable
+  default <T> T getExistingDataOrNull(AttachmentType<T> type) {
+    return (T) attachmentMap().get(type);
+  }
+
+  @Override
+  default <T> @Nullable T setData(AttachmentType<T> type, T data) {
+    T previous = getExistingDataOrNull(type);
+    putAttachment(type, data);
+    syncData(type);
+    return previous;
+  }
+
+  @Override
+  default <T> @Nullable T removeData(AttachmentType<T> type) {
+    return removeAttachment(type);
+  }
+
+  /** 返回实体全部附件的映射（只读视图，mixin 覆盖以提供真实存储）。 */
   default Map<AttachmentType<?>, Object> attachmentMap() {
     return Map.of();
   }
 
-  /** 从另一个实体复制附件，{@code isDeath} 时只复制标记了死亡复制的附件。 */
-  default void copyAttachmentsFrom(Entity from, boolean isDeath) {
+  /** mixin 挂钩：写入附件并返回是否新增。 */
+  default boolean putAttachment(AttachmentType<?> type, Object value) {
+    return false;
+  }
+
+  /** mixin 挂钩：移除附件并返回旧值。 */
+  @Nullable
+  default <T> T removeAttachment(AttachmentType<T> type) {
+    return null;
+  }
+
+  /** mixin 挂钩：触发附件网络同步。 */
+  @Override
+  default void syncData(AttachmentType<?> type) {
   }
 
   /** 查询实体能力。 */

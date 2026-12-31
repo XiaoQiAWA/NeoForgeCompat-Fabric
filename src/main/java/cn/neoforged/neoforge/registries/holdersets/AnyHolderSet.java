@@ -19,6 +19,16 @@ public class AnyHolderSet<T> implements HolderSet<T> {
     this.registry = registry;
   }
 
+  /**
+   * NeoForge 兼容层：未绑定的完整 HolderSet。
+   *
+   * <p>NeoForge 原版返回可延迟绑定的实例；兼容层返回 {@link Optional#empty()}，
+   * 表示无法提供完整集合。</p>
+   */
+  public static <T> Optional<AnyHolderSet<T>> unbound() {
+    return Optional.empty();
+  }
+
   @SuppressWarnings("unchecked")
   private List<Holder<T>> getList() {
     if (list == null) {

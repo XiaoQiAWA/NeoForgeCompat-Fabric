@@ -70,6 +70,62 @@ public final class CommonHooks {
     return CRAFTING_PLAYER.get();
   }
 
+  /**
+   * 应用 NeoForge 追加的属性（例如怪物可破坏方块等通用属性桥接）。
+   *
+   * <p>Fabric 兼容层在注册阶段统一处理原版实体属性，此处仅保留钩子。</p>
+   */
+  public static void modifyAttributes() {
+  }
+
+  /**
+   * NeoForge 兼容层：按依赖图拓扑排序并校验环依赖。
+   *
+   * <p>NeoForge 原版用泛型 Graph；兼容层用 Guava MutableGraph 实现同样的排序语义。</p>
+   *
+   * @param graph           依赖图（边 a→b 表示 a 依赖 b）
+   * @param values          参与排序的节点集合
+   * @param typeDescription 类型描述（错误信息用）
+   * @param valuePrinter    节点打印函数（错误信息用）
+   * @return 拓扑排序后的节点列表
+   */
+  public static <T> java.util.List<T> sortGraphChecked(com.google.common.graph.MutableGraph<T> graph,
+                                                        java.util.Collection<T> values, String typeDescription,
+                                                        java.util.function.Function<T, ?> valuePrinter) {
+    // Kahn 算法：入度为 0 的节点先输出
+    java.util.Map<T, Integer> inDegree = new java.util.HashMap<>();
+    for (T node : values) {
+      inDegree.put(node, 0);
+    }
+    for (T node : values) {
+      for (T successor : graph.successors(node)) {
+        if (inDegree.containsKey(successor)) {
+          inDegree.merge(successor, 1, Integer::sum);
+        }
+      }
+    }
+    java.util.List<T> result = new java.util.ArrayList<>();
+    java.util.Deque<T> ready = new java.util.ArrayDeque<>();
+    for (T node : values) {
+      if (inDegree.getOrDefault(node, 0) == 0) {
+        ready.add(node);
+      }
+    }
+    while (!ready.isEmpty()) {
+      T node = ready.pollFirst();
+      result.add(node);
+      for (T successor : graph.successors(node)) {
+        if (inDegree.containsKey(successor) && inDegree.merge(successor, -1, Integer::sum) == 0) {
+          ready.add(successor);
+        }
+      }
+    }
+    if (result.size() != values.size()) {
+      throw new IllegalStateException("Cycle detected in " + typeDescription + " graph");
+    }
+    return result;
+  }
+
   /** 查询活体实体的弹药，并广播 {@code LivingGetProjectileEvent}。 */
   public static ItemStack getProjectile(net.minecraft.world.entity.LivingEntity living,
                                         ItemStack projectileWeapon, ItemStack ammo) {

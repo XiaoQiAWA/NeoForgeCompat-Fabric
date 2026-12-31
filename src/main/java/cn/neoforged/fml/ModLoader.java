@@ -25,4 +25,18 @@ public final class ModLoader {
     T event = eventGenerator.apply(ModLoadingContext.get().getActiveContainer());
     NeoForgeRegistrationBridge.getOrCreateModBus().post(event);
   }
+
+  /** 在模组总线上发布事件（兼容层等价于 runEventGenerator 的单容器版本）。 */
+  public static <T extends Event> void postEvent(T event) {
+    NeoForgeRegistrationBridge.getOrCreateModBus().post(event);
+  }
+
+  /**
+   * 按模组顺序包装容器后发布事件。
+   *
+   * <p>兼容层共用一条总线且无多模组排序需求，直接广播一次。</p>
+   */
+  public static <T extends Event> void postEventWrapContainerInModOrder(T event) {
+    NeoForgeRegistrationBridge.getOrCreateModBus().post(event);
+  }
 }

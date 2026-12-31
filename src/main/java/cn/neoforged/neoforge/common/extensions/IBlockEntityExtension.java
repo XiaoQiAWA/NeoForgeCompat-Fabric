@@ -3,6 +3,7 @@ package cn.neoforged.neoforge.common.extensions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import cn.neoforged.neoforge.attachment.AttachmentType;
+import cn.neoforged.neoforge.attachment.IAttachmentHolder;
 
 import javax.annotation.Nullable;
 import java.util.Map;
@@ -13,7 +14,7 @@ import java.util.Map;
  * <p>Fabric 在渲染时按位置查询方块实体渲染数据，因此这里只需触发方块更新，
  * 让区块重新构建即可达到 NeoForge 的模型数据刷新效果。</p>
  */
-public interface IBlockEntityExtension {
+public interface IBlockEntityExtension extends IAttachmentHolder {
   /** 方块实体加入世界后调用。 */
   default void onLoad() {
   }
@@ -42,50 +43,61 @@ public interface IBlockEntityExtension {
     }
   }
 
-  /** 读取方块实体上的附件数据。 */
-  @Nullable
+  //
+  // IAttachmentHolder default-method bridge: mixin 实现实际存储。
+  //
+
+  @Override
+  default boolean hasAttachments() {
+    return !attachmentMap().isEmpty();
+  }
+
+  @Override
+  default boolean hasData(AttachmentType<?> type) {
+    return attachmentMap().containsKey(type);
+  }
+
+  @Override
   default <T> T getData(AttachmentType<T> type) {
-    return null;
-  }
-
-  /** 读取方块实体上的附件数据（Supplier 重载）。 */
-  @Nullable
-  default <T> T getData(java.util.function.Supplier<AttachmentType<T>> type) {
-    return getData(type.get());
-  }
-
-  /** 写入方块实体上的附件数据。 */
-  default <T> void setData(AttachmentType<T> type, T value) {
-  }
-
-  /** 写入方块实体上的附件数据（Supplier 重载）。 */
-  default <T> void setData(java.util.function.Supplier<AttachmentType<T>> type, T value) {
-    setData(type.get(), value);
-  }
-
-  /** 方块实体是否持有该附件。 */
-  default <T> boolean hasData(AttachmentType<T> type) {
-    return false;
-  }
-
-  /** 移除并返回方块实体上的附件数据。 */
-  @Nullable
-  default <T> T removeData(AttachmentType<T> type) {
-    return null;
-  }
-
-  /** 读取附件，不存在时用附件工厂创建并写入。 */
-  default <T> T getDataOrCreate(AttachmentType<T> type) {
-    T existing = getData(type);
+    T existing = getExistingDataOrNull(type);
     if (existing == null) {
-      existing = type.create((BlockEntity) this);
-      setData(type, existing);
+      existing = type.create(this);
+      putAttachment(type, existing);
     }
     return existing;
   }
 
-  /** 返回方块实体全部附件的映射（只读视图）。 */
+  @Override
+  @Nullable
+  default <T> T getExistingDataOrNull(AttachmentType<T> type) {
+    return (T) attachmentMap().get(type);
+  }
+
+  @Override
+  default <T> @Nullable T setData(AttachmentType<T> type, T data) {
+    T previous = getExistingDataOrNull(type);
+    putAttachment(type, data);
+    return previous;
+  }
+
+  @Override
+  default <T> @Nullable T removeData(AttachmentType<T> type) {
+    return removeAttachment(type);
+  }
+
+  /** 返回方块实体全部附件的映射（只读视图，mixin 覆盖以提供真实存储）。 */
   default Map<AttachmentType<?>, Object> attachmentMap() {
     return Map.of();
+  }
+
+  /** mixin 挂钩：写入附件。 */
+  default boolean putAttachment(AttachmentType<?> type, Object value) {
+    return false;
+  }
+
+  /** mixin 挂钩：移除附件并返回旧值。 */
+  @Nullable
+  default <T> T removeAttachment(AttachmentType<T> type) {
+    return null;
   }
 }

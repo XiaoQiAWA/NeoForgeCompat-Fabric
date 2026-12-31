@@ -19,6 +19,11 @@ public final class FMLLoader {
   }
 
   /** 是否处于生产环境。 */
+  /** {@return 游戏目录（NeoForge 兼容 API）} */
+  public java.nio.file.Path getGameDir() {
+    return cn.neoforged.fml.loading.FMLPaths.GAMEDIR.get();
+  }
+
   public static boolean isProduction() {
     return !FabricLoader.getInstance().isDevelopmentEnvironment();
   }

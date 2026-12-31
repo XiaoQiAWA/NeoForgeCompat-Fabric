@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * (Freecode) 旧版会自动把返回值钳制在 [0, 1] 的谓词接口。
+ *  旧版会自动把返回值钳制在 [0, 1] 的谓词接口。
  */
 public interface ClampedItemPropertyFunction extends ItemPropertyFunction {
   @Override

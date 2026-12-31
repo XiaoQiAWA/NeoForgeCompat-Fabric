@@ -115,7 +115,7 @@ public abstract class BlockEvent extends Event {
     }
   }
 
-  /** (Freecode) 兼容层：方块变化后通知相邻方块时触发，可取消以阻止通知。 */
+  /**  兼容层：方块变化后通知相邻方块时触发，可取消以阻止通知。 */
   public static class NeighborNotifyEvent extends BlockEvent implements ICancellableEvent {
     private final java.util.EnumSet<net.minecraft.core.Direction> notifiedSides;
     private final boolean forceRedstoneUpdate;
@@ -136,7 +136,7 @@ public abstract class BlockEvent extends Event {
     }
   }
 
-  /** (Freecode) 26.4: 流体与流体（或水源）相遇生成新方块时触发，可改写新方块状态。 */
+  /**  26.4: 流体与流体（或水源）相遇生成新方块时触发，可改写新方块状态。 */
   public static class FluidPlaceBlockEvent extends BlockEvent {
     private final BlockPos liquidPos;
     private BlockState newState;

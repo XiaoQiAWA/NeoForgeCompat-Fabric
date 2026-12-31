@@ -13,7 +13,7 @@ import java.util.Optional;
  */
 public class ModContainer {
   private final net.fabricmc.loader.api.ModContainer handle;
-  // (Freecode) 兼容层：NeoForge 扩展点（如 IConfigScreenFactory）的真实存储
+  //  兼容层：NeoForge 扩展点（如 IConfigScreenFactory）的真实存储
   private final java.util.Map<Class<?>, java.util.function.Supplier<?>> extensionPoints = new java.util.concurrent.ConcurrentHashMap<>();
 
   public ModContainer(net.fabricmc.loader.api.ModContainer handle) {
@@ -51,7 +51,7 @@ public class ModContainer {
     spec.load(FabricLoader.getInstance().getConfigDir().resolve(fileName));
   }
 
-  // (Freecode) 兼容层：注册并查询 NeoForge 风格扩展点
+  //  兼容层：注册并查询 NeoForge 风格扩展点
   public <T> void registerExtensionPoint(Class<? extends T> point, java.util.function.Supplier<T> supplier) {
     extensionPoints.put(point, supplier);
   }

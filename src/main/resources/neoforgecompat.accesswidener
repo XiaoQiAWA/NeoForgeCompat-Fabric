@@ -106,3 +106,134 @@ accessible field net/minecraft/world/level/biome/BiomeGenerationSettings carvers
 mutable field net/minecraft/world/level/biome/BiomeGenerationSettings carvers Lnet/minecraft/core/HolderSet;
 accessible field net/minecraft/world/level/biome/BiomeGenerationSettings features Ljava/util/List;
 mutable field net/minecraft/world/level/biome/BiomeGenerationSettings features Ljava/util/List;
+
+# ===== NeoForge 26.4 API 移植所需访问扩展（批量移植 2026-12） =====
+
+# 创造模式标签搜索注册表
+accessible field net/minecraft/client/multiplayer/SessionSearchTrees CREATIVE_NAMES Lnet/minecraft/client/multiplayer/SessionSearchTrees$Key;
+accessible field net/minecraft/client/multiplayer/SessionSearchTrees CREATIVE_TAGS Lnet/minecraft/client/multiplayer/SessionSearchTrees$Key;
+accessible class net/minecraft/client/multiplayer/SessionSearchTrees$Key
+
+# 游戏规则界面桥接
+accessible field net/minecraft/client/gui/screens/worldselection/AbstractGameRulesScreen gameRules Lnet/minecraft/world/level/gamerules/GameRules;
+accessible class net/minecraft/client/gui/screens/worldselection/AbstractGameRulesScreen$EntryFactory
+accessible method net/minecraft/client/gui/screens/worldselection/AbstractGameRulesScreen markInvalid (Lnet/minecraft/client/gui/screens/worldselection/AbstractGameRulesScreen$RuleEntry;)V
+accessible method net/minecraft/client/gui/screens/worldselection/AbstractGameRulesScreen clearInvalid (Lnet/minecraft/client/gui/screens/worldselection/AbstractGameRulesScreen$RuleEntry;)V
+
+# 方块模型光照计算（EnhancedBlockModelLighter）
+accessible class net/minecraft/client/renderer/block/BlockModelLighter$AdjacencyInfo
+accessible class net/minecraft/client/renderer/block/BlockModelLighter$SizeInfo
+accessible field net/minecraft/client/renderer/block/BlockModelLighter cache Lnet/minecraft/client/renderer/block/BlockModelLighter$Cache;
+accessible field net/minecraft/client/renderer/block/BlockModelLighter scratchPos Lnet/minecraft/core/BlockPos$MutableBlockPos;
+accessible field net/minecraft/client/renderer/block/BlockModelLighter faceCubic Z
+accessible field net/minecraft/client/renderer/block/BlockModelLighter faceShape [F
+
+# 模型旋转 UV 锁
+accessible class net/minecraft/client/renderer/block/dispatch/BlockModelRotation$WithUvLock
+
+# 区块可见性查询
+accessible method net/minecraft/server/level/ChunkMap getVisibleChunkIfPresent (J)Lnet/minecraft/server/level/ChunkHolder;
+
+# 客户端命令建议
+accessible field net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl commandSuggestions Lnet/minecraft/commands/SuggestionBox;
+
+# 原版资源包构建
+accessible method net/minecraft/client/resources/ClientPackSource createVanillaPackSource (Ljava/nio/file/Path;)Lnet/minecraft/server/packs/VanillaPackResources;
+
+# 战斗追踪器样式
+accessible field net/minecraft/world/damagesource/CombatTracker INTENTIONAL_GAME_DESIGN_STYLE Lnet/minecraft/network/chat/Style;
+accessible method net/minecraft/world/damagesource/CombatTracker getFallMessage (Lnet/minecraft/world/damagesource/CombatEntry;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/network/chat/Component;
+
+# 命令源栈
+accessible field net/minecraft/commands/CommandSourceStack source Lnet/minecraft/commands/CommandSource;
+
+# 上下文键集合
+accessible method net/minecraft/util/context/ContextKeySet <init> (Ljava/util/Set;Ljava/util/Set;)V
+
+# 立方体物品模型包装器
+accessible method net/minecraft/client/renderer/item/CuboidItemModelWrapper <init> (Ljava/util/List;Lnet/minecraft/client/resources/model/geometry/QuadCollection;Lnet/minecraft/client/renderer/item/ModelRenderProperties;Lorg/joml/Matrix4fc;)V
+
+# ID 映射器
+accessible field net/minecraft/core/IdMapper idToT Ljava/util/List;
+accessible field net/minecraft/core/IdMapper tToId Lit/unimi/dsi/fastutil/objects/Reference2IntMap;
+accessible field net/minecraft/core/IdMapper nextId I
+
+# 输入平台判断
+accessible field net/minecraft/client/input/InputQuirks ON_OSX Z
+
+# 物品模型生成
+accessible class net/minecraft/client/resources/model/cuboid/ItemModelGenerator$ItemLayerKey
+
+# 物品堆提示组件
+accessible field net/minecraft/world/item/ItemStack INTANGIBLE_TOOLTIP Lnet/minecraft/network/chat/Component;
+accessible field net/minecraft/world/item/ItemStack UNBREAKABLE_TOOLTIP Lnet/minecraft/network/chat/Component;
+accessible field net/minecraft/world/item/ItemStackLinkedSet TYPE_AND_TAG Lit/unimi/dsi/fastutil/Hash$Strategy;
+
+# 物品变换反序列化器
+accessible class net/minecraft/client/resources/model/cuboid/ItemTransform$Deserializer
+
+# 活体实体下沉与溺水判定
+accessible method net/minecraft/world/entity/LivingEntity goDownInWater ()V
+accessible method net/minecraft/world/entity/LivingEntity shouldTakeDrowningDamage ()Z
+
+# 菜单界面构造器
+accessible method net/minecraft/client/gui/screens/MenuScreens getConstructor (Lnet/minecraft/world/inventory/MenuType;)Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;
+accessible class net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
+
+# 模型模板字段
+accessible field net/minecraft/client/data/models/model/ModelTemplate model Ljava/util/Optional;
+accessible field net/minecraft/client/data/models/model/ModelTemplate suffix Ljava/util/Optional;
+accessible field net/minecraft/client/data/models/model/ModelTemplate requiredSlots Ljava/util/Set;
+
+# 配方覆盖组件
+accessible class net/minecraft/client/gui/screens/recipebook/OverlayRecipeComponent$OverlayRecipeButton
+
+# 图集调色板置换
+accessible method net/minecraft/client/renderer/texture/atlas/sources/PalettedPermutations loadPaletteEntryFromImage (Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/resources/palette/Palette;
+accessible class net/minecraft/client/renderer/texture/atlas/sources/PalettedPermutations$PalettedSpriteSupplier
+
+# 粒子注册
+accessible class net/minecraft/client/particle/ParticleResources$SpriteParticleRegistration
+
+# 屏幕分隔线常量
+accessible field net/minecraft/client/gui/screens/Screen INWORLD_FOOTER_SEPARATOR Lnet/minecraft/resources/Identifier;
+accessible field net/minecraft/client/gui/screens/Screen INWORLD_HEADER_SEPARATOR Lnet/minecraft/resources/Identifier;
+
+# 启动画面
+accessible field net/minecraft/client/resources/SplashManager SPLASHES_LOCATION Lnet/minecraft/resources/Identifier;
+
+# 结构转换规则
+accessible class net/minecraft/util/datafix/fixes/StructuresBecomeConfiguredFix$Conversion
+
+# 命令建议框
+accessible field net/minecraft/commands/SuggestionBox COMMAND_NODE_BUILDER Lnet/minecraft/network/protocol/game/ClientboundCommandsPacket$NodeBuilder;
+accessible method net/minecraft/commands/SuggestionBox <init> (Lcom/mojang/brigadier/CommandDispatcher;)V
+
+# 带贴图模型快捷方式
+accessible method net/minecraft/client/data/models/model/TexturedModel <init> (Lnet/minecraft/client/data/models/model/TextureMapping;Lnet/minecraft/client/data/models/model/ModelTemplate;)V
+
+# 覆盖包元数据条目
+accessible class net/minecraft/server/packs/OverlayMetadataSection$OverlayEntry
+accessible class net/minecraft/server/packs/OverlayMetadataSection$OverlayEntry$IntermediateEntry
+
+# 包格式区间元数据
+accessible class net/minecraft/server/packs/metadata/pack/PackFormat$IntermediaryFormat
+accessible field net/minecraft/server/packs/metadata/pack/PackFormat$IntermediaryFormat PACK_CODEC Lcom/mojang/serialization/MapCodec;
+
+# 通用按钮精灵表
+accessible field net/minecraft/client/gui/components/AbstractButton SPRITES Lnet/minecraft/client/gui/components/WidgetSprites;
+
+# 坩埚交互注册事件需要访问 Dispatcher 的包私有 put 方法
+accessible method net/minecraft/core/cauldron/CauldronInteraction$Dispatcher put (Lnet/minecraft/world/item/Item;Lnet/minecraft/core/cauldron/CauldronInteraction;)V
+accessible method net/minecraft/core/cauldron/CauldronInteraction$Dispatcher put (Lnet/minecraft/tags/TagKey;Lnet/minecraft/core/cauldron/CauldronInteraction;)V
+accessible field net/minecraft/core/cauldron/CauldronInteraction$Dispatcher items Ljava/util/Map;
+accessible field net/minecraft/core/cauldron/CauldronInteraction$Dispatcher tags Ljava/util/Map;
+
+
+# 变换向量构建器需要访问 ItemTransform 反序列化器的默认值
+accessible field net/minecraft/client/resources/model/cuboid/ItemTransform$Deserializer DEFAULT_ROTATION Lorg/joml/Vector3fc;
+accessible field net/minecraft/client/resources/model/cuboid/ItemTransform$Deserializer DEFAULT_TRANSLATION Lorg/joml/Vector3fc;
+accessible field net/minecraft/client/resources/model/cuboid/ItemTransform$Deserializer DEFAULT_SCALE Lorg/joml/Vector3fc;
+
+
+

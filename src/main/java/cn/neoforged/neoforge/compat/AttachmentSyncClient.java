@@ -5,8 +5,7 @@ import net.minecraft.world.entity.Entity;
 import cn.neoforged.neoforge.attachment.AttachmentType;
 import cn.neoforged.neoforge.common.extensions.IEntityExtension;
 import cn.neoforged.neoforge.network.payload.SyncAttachmentPayload;
-import cn.neoforged.neoforge.registries.CustomRegistries;
-import cn.neoforged.neoforge.registries.NeoForgeRegistries;
+import cn.neoforged.neoforge.registries.NeoForgeRegistrationBridge;
 
 /** 客户端：接收服务端同步的实体附件并写入本地实体。 */
 final class AttachmentSyncClient {
@@ -22,7 +21,7 @@ final class AttachmentSyncClient {
     if (entity == null) {
       return;
     }
-    AttachmentType<?> type = CustomRegistries.values(NeoForgeRegistries.Keys.ATTACHMENT_TYPES).get(payload.typeId());
+    AttachmentType<?> type = NeoForgeRegistrationBridge.getAttachmentType(payload.typeId());
     if (type == null) {
       return;
     }

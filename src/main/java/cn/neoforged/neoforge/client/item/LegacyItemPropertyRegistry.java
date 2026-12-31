@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (Freecode) 把旧版 ItemProperties 注册的属性桥接到 26.4 的 range_dispatch 属性注册表。
+ *  把旧版 ItemProperties 注册的属性桥接到 26.4 的 range_dispatch 属性注册表。
  *
  * <p>每个属性名对应一个不读取额外字段的单元 MapCodec，求值时按物品查回旧式谓词。</p>
  */
@@ -52,7 +52,7 @@ public final class LegacyItemPropertyRegistry {
       if (effectiveLevel == null && entity != null && entity.level() instanceof ClientLevel clientLevel) {
         effectiveLevel = clientLevel;
       }
-      // (Freecode) 旧式函数执行期间可通过 ItemProperties.currentOwner() 取得完整 ItemOwner（例如物品展示框）
+      //  旧式函数执行期间可通过 ItemProperties.currentOwner() 取得完整 ItemOwner（例如物品展示框）
       net.minecraft.world.entity.ItemOwner previous = ItemProperties.setCurrentOwner(owner);
       try {
         return function.call(stack, effectiveLevel, entity, seed);

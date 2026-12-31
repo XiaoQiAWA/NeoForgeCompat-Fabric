@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** (Freecode) 让通过 LegacyDispenseRegistry 登记的旧式发射行为优先于数据驱动列表执行。 */
+/**  让通过 LegacyDispenseRegistry 登记的旧式发射行为优先于数据驱动列表执行。 */
 @Mixin(DispenserBlock.class)
 public abstract class DispenserBlockMixin {
 	@Inject(

@@ -5,7 +5,7 @@ import net.minecraft.world.InteractionResult;
 /**
  * NeoForge 兼容层：携带额外对象返回值的交互结果。
  *
- * (Freecode) 新增：以 MC 26.4 的 {@link InteractionResult} 接口为底层结果。
+ *  新增：以 MC 26.4 的 {@link InteractionResult} 接口为底层结果。
  */
 public class InteractionResultHolder<T> {
   private final InteractionResult result;

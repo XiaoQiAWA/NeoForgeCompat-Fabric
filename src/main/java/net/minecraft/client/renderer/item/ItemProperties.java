@@ -10,12 +10,12 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * (Freecode) 26.4 用数据驱动的 range_dispatch 取代了旧版 ItemProperties。
+ *  26.4 用数据驱动的 range_dispatch 取代了旧版 ItemProperties。
  * 这里保留旧注册入口，并把属性名登记为兼容层的 range property。
  */
 public final class ItemProperties {
   private static final Map<Item, Map<Identifier, ItemPropertyFunction>> PROPERTIES = new IdentityHashMap<>();
-  // (Freecode) 26.4 把物品所属实体作为 ItemOwner 传入，旧式函数只收 LivingEntity，这里补一个线程内传递
+  //  26.4 把物品所属实体作为 ItemOwner 传入，旧式函数只收 LivingEntity，这里补一个线程内传递
   private static final ThreadLocal<ItemOwner> CURRENT_OWNER = new ThreadLocal<>();
 
   private ItemProperties() {

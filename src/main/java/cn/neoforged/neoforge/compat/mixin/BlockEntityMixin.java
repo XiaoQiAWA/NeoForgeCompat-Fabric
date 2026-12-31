@@ -1,15 +1,16 @@
 package cn.neoforged.neoforge.compat.mixin;
 
-import com.mojang.serialization.Codec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.fabricmc.fabric.api.blockgetter.v2.RenderDataBlockEntity;
 import cn.neoforged.neoforge.attachment.AttachmentType;
+import cn.neoforged.neoforge.attachment.IAttachmentSerializer;
 import cn.neoforged.neoforge.common.extensions.IBlockEntityExtension;
-import cn.neoforged.neoforge.registries.CustomRegistries;
-import cn.neoforged.neoforge.registries.NeoForgeRegistries;
+import cn.neoforged.neoforge.registries.NeoForgeRegistrationBridge;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,12 +24,11 @@ import java.util.Map;
 /** 运行期把 NeoForge 的方块实体扩展接口挂到原版方块实体上，并实现附件存储与持久化。 */
 @Mixin(BlockEntity.class)
 public abstract class BlockEntityMixin implements IBlockEntityExtension, RenderDataBlockEntity {
+  @Unique
+  private static final Logger neocompat$LOGGER = LogManager.getLogger("NeoForgeCompat/Attachments");
+
   /**
    * 把 NeoForge 的 {@code getModelData} 暴露给 Fabric 的渲染数据查询。
-   *
-   * <p>Fabric 的 {@code getBlockEntityRenderData} 会调用这个入口，而 NeoForge
-   * 侧的原生方块模型（储罐液体、复刻材质等）都通过 {@code getModelData} 提供数据。
-   * 缺少这一步时查询恒为空，储罐液体与复刻状态都不会进入模型。</p>
    */
   @Override
   public Object getRenderData() {
@@ -69,73 +69,51 @@ public abstract class BlockEntityMixin implements IBlockEntityExtension, RenderD
   }
 
   @Override
-  @SuppressWarnings("unchecked")
-  @Nullable
-  public <T> T getData(AttachmentType<T> type) {
-    if (neocompat$attachments != null) {
-      Object existing = neocompat$attachments.get(type);
-      if (existing != null) {
-        return (T) existing;
-      }
-    }
-    // 与 NeoForge 一致：附件缺失时按工厂惰性创建并缓存
-    T created = type.create(this);
-    if (created != null) {
-      neocompat$attachmentMap().put(type, created);
-    }
-    return created;
-  }
-
-  @Override
-  public <T> void setData(AttachmentType<T> type, T value) {
-    if (value == null) {
-      neocompat$attachmentMap().remove(type);
-    } else {
-      neocompat$attachmentMap().put(type, value);
-    }
-  }
-
-  @Override
-  public <T> boolean hasData(AttachmentType<T> type) {
-    return neocompat$attachments != null && neocompat$attachments.containsKey(type);
-  }
-
-  @Override
-  @SuppressWarnings("unchecked")
-  @Nullable
-  public <T> T removeData(AttachmentType<T> type) {
-    return neocompat$attachments == null ? null : (T) neocompat$attachments.remove(type);
-  }
-
-  @Override
   public Map<AttachmentType<?>, Object> attachmentMap() {
     return neocompat$attachments == null ? Map.of() : neocompat$attachments;
   }
 
-  /** 存档时把带编解码器的附件写入方块实体 NBT。 */
+  @Override
+  public boolean putAttachment(AttachmentType<?> type, Object value) {
+    if (value == null) {
+      return neocompat$attachments != null && neocompat$attachments.remove(type) != null;
+    }
+    return neocompat$attachmentMap().put(type, value) == null;
+  }
+
+  @Override
+  @Nullable
+  @SuppressWarnings("unchecked")
+  public <T> T removeAttachment(AttachmentType<T> type) {
+    if (neocompat$attachments == null) {
+      return null;
+    }
+    return (T) neocompat$attachments.remove(type);
+  }
+
+  /** 存档时把可序列化附件写入方块实体 NBT（NeoForge 的 neoforge:attachments 键）。 */
   @Inject(method = "saveCustomOnly(Lnet/minecraft/world/level/storage/ValueOutput;)V", at = @At("TAIL"))
   private void neocompat$saveAttachments(ValueOutput output, CallbackInfo ci) {
     if (neocompat$attachments == null || neocompat$attachments.isEmpty()) {
       return;
     }
-    ValueOutput child = null;
+    var child = output.child("neoforge:attachments");
     for (Map.Entry<AttachmentType<?>, Object> entry : neocompat$attachments.entrySet()) {
       AttachmentType<?> type = entry.getKey();
-      Codec<?> codec = type.codec();
-      if (codec == null && !type.isValueIoSerializable()) {
+      if (type.serializer() == null) {
         continue;
       }
-      Identifier id = neocompat$idOf(type);
+      Identifier id = NeoForgeRegistrationBridge.getAttachmentTypeId(type);
       if (id == null) {
         continue;
       }
-      if (child == null) {
-        child = output.child("NeoForgeAttachments");
-      }
-      if (type.isValueIoSerializable()) {
-        ((cn.neoforged.neoforge.common.util.ValueIOSerializable) entry.getValue()).serialize(child.child(id.getPath()));
-      } else {
-        neocompat$store(child, id.getPath(), codec, entry.getValue());
+      try {
+        var serialized = child.child(id.toString());
+        if (!((IAttachmentSerializer) type.serializer()).write(entry.getValue(), serialized)) {
+          child.discard(id.toString());
+        }
+      } catch (Exception exception) {
+        neocompat$LOGGER.error("Failed to serialize data attachment {}. Skipping.", id, exception);
       }
     }
   }
@@ -143,46 +121,23 @@ public abstract class BlockEntityMixin implements IBlockEntityExtension, RenderD
   /** 读档时按注册表里的附件类型恢复。 */
   @Inject(method = "loadCustomOnly(Lnet/minecraft/world/level/storage/ValueInput;)V", at = @At("TAIL"))
   private void neocompat$loadAttachments(ValueInput input, CallbackInfo ci) {
-    input.child("NeoForgeAttachments").ifPresent(child -> {
-      for (Map.Entry<Identifier, AttachmentType<?>> entry : CustomRegistries.values(NeoForgeRegistries.Keys.ATTACHMENT_TYPES).entrySet()) {
-        AttachmentType<?> type = entry.getValue();
-        if (type.isValueIoSerializable()) {
-          child.child(entry.getKey().getPath()).ifPresent(sub -> {
-            Object created = type.create(this);
-            ((cn.neoforged.neoforge.common.util.ValueIOSerializable) created).deserialize(sub);
-            neocompat$attachmentMap().put(type, created);
-          });
+    input.child("neoforge:attachments").ifPresent(child -> {
+      for (var key : child.keySet()) {
+        Identifier id = Identifier.tryParse(key);
+        if (id == null) {
           continue;
         }
-        Codec<?> codec = type.codec();
-        if (codec == null) {
+        AttachmentType<?> type = NeoForgeRegistrationBridge.getAttachmentType(id);
+        if (type == null || type.serializer() == null) {
           continue;
         }
-        neocompat$read(child, entry.getKey().getPath(), codec, type);
+        try {
+          Object value = type.serializer().read(this, child.childOrEmpty(key));
+          neocompat$attachmentMap().put(type, value);
+        } catch (Exception exception) {
+          neocompat$LOGGER.error("Failed to deserialize data attachment {}. Skipping.", id, exception);
+        }
       }
     });
-  }
-
-  @Unique
-  @Nullable
-  private static Identifier neocompat$idOf(AttachmentType<?> type) {
-    for (Map.Entry<Identifier, AttachmentType<?>> entry : CustomRegistries.values(NeoForgeRegistries.Keys.ATTACHMENT_TYPES).entrySet()) {
-      if (entry.getValue() == type) {
-        return entry.getKey();
-      }
-    }
-    return null;
-  }
-
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  @Unique
-  private static void neocompat$store(ValueOutput output, String key, Codec codec, Object value) {
-    output.store(key, codec, value);
-  }
-
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  @Unique
-  private void neocompat$read(ValueInput input, String key, Codec codec, AttachmentType type) {
-    input.read(key, codec).ifPresent(value -> neocompat$attachmentMap().put(type, value));
   }
 }

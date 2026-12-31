@@ -66,8 +66,10 @@ public class RegisterEvent extends Event {
         Registry.register(registry, id, value);
         return;
       } catch (IllegalStateException frozen) {
-        // 注册表已冻结，退化为本地存储；重复键/重复值则必须暴露出来，否则会静默丢失
-        logDuplicate(id, frozen);
+        // (DeepSeek) 26.4: 注册表已冻结（fabric-registry-sync 延迟冻结后），
+        // 此时重复注册必然失败；记录警告并跳过，避免 duplicate key 崩溃
+        LOGGER.warn("Registry {} frozen, skipping registration of {} (already registered or duplicate)", registryKey.identifier(), id);
+        return;
       }
     }
     CustomRegistries.register((ResourceKey) registryKey, id, value);

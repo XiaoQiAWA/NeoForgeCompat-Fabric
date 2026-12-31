@@ -1,23 +1,15 @@
 package cn.neoforged.neoforge.compat.mixin;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import cn.neoforged.neoforge.attachment.AttachmentInternals;
+import cn.neoforged.neoforge.attachment.AttachmentSync;
 import cn.neoforged.neoforge.attachment.AttachmentType;
 import cn.neoforged.neoforge.common.extensions.IEntityExtension;
-import cn.neoforged.neoforge.common.util.ValueIOSerializable;
-import cn.neoforged.neoforge.network.PacketDistributor;
-import cn.neoforged.neoforge.network.payload.SyncAttachmentPayload;
-import cn.neoforged.neoforge.registries.CustomRegistries;
-import cn.neoforged.neoforge.registries.NeoForgeRegistries;
+import cn.neoforged.neoforge.registries.NeoForgeRegistrationBridge;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,6 +25,8 @@ import java.util.Map;
 /** 运行期把 NeoForge 的实体扩展接口挂到原版实体上，并实现掉落捕获与附件存储。 */
 @Mixin(Entity.class)
 public abstract class EntityMixin implements IEntityExtension {
+  @Unique
+  private static final Logger neocompat$LOGGER = LogManager.getLogger("NeoForgeCompat/Attachments");
   /** NeoForge 中“当前正在收集的掉落物”集合，用于 LivingDropsEvent 拦截。 */
   @Unique
   @Nullable
@@ -66,213 +60,108 @@ public abstract class EntityMixin implements IEntityExtension {
   }
 
   @Override
-  @SuppressWarnings("unchecked")
-  @Nullable
-  public <T> T getData(AttachmentType<T> type) {
-    if (neocompat$attachments != null) {
-      Object existing = neocompat$attachments.get(type);
-      if (existing != null) {
-        return (T) existing;
-      }
-    }
-    // 与 NeoForge 一致：附件缺失时按工厂惰性创建并缓存
-    T created = type.create(this);
-    if (created != null) {
-      neocompat$attachmentMap().put(type, created);
-    }
-    return created;
+  public Map<AttachmentType<?>, Object> attachmentMap() {
+    return neocompat$attachments == null ? Map.of() : neocompat$attachments;
   }
 
   @Override
-  public <T> void setData(AttachmentType<T> type, T value) {
+  public boolean putAttachment(AttachmentType<?> type, Object value) {
     if (value == null) {
-      neocompat$attachmentMap().remove(type);
-    } else {
-      neocompat$attachmentMap().put(type, value);
+      return neocompat$attachments != null && neocompat$attachments.remove(type) != null;
     }
-    neocompat$syncAttachment(type, value, false);
+    return neocompat$attachmentMap().put(type, value) == null;
   }
 
   @Override
-  public <T> boolean hasData(AttachmentType<T> type) {
-    return neocompat$attachments != null && neocompat$attachments.containsKey(type);
-  }
-
-  @Override
-  @SuppressWarnings("unchecked")
   @Nullable
-  public <T> T removeData(AttachmentType<T> type) {
+  @SuppressWarnings("unchecked")
+  public <T> T removeAttachment(AttachmentType<T> type) {
     if (neocompat$attachments == null) {
       return null;
     }
-    T removed = (T) neocompat$attachments.remove(type);
-    if (removed != null) {
-      neocompat$syncAttachment(type, null, true);
-    }
-    return removed;
+    return (T) neocompat$attachments.remove(type);
   }
 
-  /** 若附件声明了同步编解码器，则在服务端把变化发给追踪该实体的玩家。 */
-  @Unique
-  private void neocompat$syncAttachment(AttachmentType<?> type, @Nullable Object value, boolean removal) {
-    if (type.syncCodec() == null) {
+  @Override
+  public void syncData(AttachmentType<?> type) {
+    if (type.syncHandler() == null) {
       return;
     }
     Entity self = (Entity) (Object) this;
     if (self.level() == null || self.level().isClientSide()) {
       return;
     }
-    Identifier id = neocompat$idOf(type);
-    if (id == null) {
-      return;
-    }
-    PacketDistributor.sendToPlayersTrackingEntity(self, new SyncAttachmentPayload(id, self.getId(), removal, value));
+    AttachmentSync.syncEntityUpdate(self, type);
   }
 
-  @Override
-  public Map<AttachmentType<?>, Object> attachmentMap() {
-    return neocompat$attachments == null ? Map.of() : neocompat$attachments;
-  }
-
-  @Override
-  public void copyAttachmentsFrom(Entity from, boolean isDeath) {
-    Map<AttachmentType<?>, Object> source = ((IEntityExtension) from).attachmentMap();
-    if (source.isEmpty()) {
-      return;
-    }
-    Map<AttachmentType<?>, Object> target = neocompat$attachmentMap();
-    for (Map.Entry<AttachmentType<?>, Object> entry : source.entrySet()) {
-      AttachmentType<?> type = entry.getKey();
-      if (isDeath && !type.copyOnDeath()) {
-        continue;
-      }
-      Object copy = neocompat$copyAttachment(type, entry.getValue(), from);
-      if (copy != null) {
-        target.put(type, copy);
-      }
-    }
-  }
-
-  /** 复制附件：与 NeoForge 一致，序列化后反序列化得到独立副本，避免新旧实体共享同一可变状态。 */
-  @Unique
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  @Nullable
-  private Object neocompat$copyAttachment(AttachmentType<?> type, Object value, Entity from) {
-    if (type.isValueIoSerializable()) {
-      if (from.level() == null) {
-        return value;
-      }
-      HolderLookup.Provider provider = from.level().registryAccess();
-      ProblemReporter.Collector reporter = new ProblemReporter.Collector();
-      TagValueOutput out = TagValueOutput.createWithContext(reporter, provider);
-      ((ValueIOSerializable) value).serialize(out);
-      if (reporter.hasAnyProblems()) {
-        throw new IllegalArgumentException("Attachment failed to serialise during copy: " + reporter.getReport());
-      }
-      ValueInput in = TagValueInput.create(reporter, provider, out.buildResult());
-      Object created = type.create(this);
-      ((ValueIOSerializable) created).deserialize(in);
-      if (reporter.hasAnyProblems()) {
-        throw new IllegalArgumentException("Attachment failed to deserialise during copy: " + reporter.getReport());
-      }
-      return created;
-    }
-    Codec codec = type.codec();
-    if (codec != null) {
-      if (from.level() == null) {
-        return value;
-      }
-      HolderLookup.Provider provider = from.level().registryAccess();
-      ProblemReporter.Collector reporter = new ProblemReporter.Collector();
-      TagValueOutput out = TagValueOutput.createWithContext(reporter, provider);
-      out.store("v", codec, value);
-      if (reporter.hasAnyProblems()) {
-        throw new IllegalArgumentException("Attachment failed to serialise during copy: " + reporter.getReport());
-      }
-      ValueInput in = TagValueInput.create(reporter, provider, out.buildResult());
-      Object copy = in.read("v", codec).orElse(null);
-      if (reporter.hasAnyProblems()) {
-        throw new IllegalArgumentException("Attachment failed to deserialise during copy: " + reporter.getReport());
-      }
-      return copy;
-    }
-    // 没有序列化器的附件无法深拷贝，退回共享实例
-    return value;
-  }
-
-  /** 存档时把可序列化附件写入实体 NBT。 */
+  /** 存档时把可序列化附件写入实体 NBT（NeoForge 的 neoforge:attachments 键）。 */
   @Inject(method = "saveWithoutId", at = @At("TAIL"))
-  private void neocompat$saveAttachments(ValueOutput output, CallbackInfo ci) {
+  private void neocompat$saveAttachments(net.minecraft.world.level.storage.ValueOutput output, CallbackInfo ci) {
     if (neocompat$attachments == null || neocompat$attachments.isEmpty()) {
       return;
     }
-    ValueOutput child = null;
+    var child = output.child("neoforge:attachments");
     for (Map.Entry<AttachmentType<?>, Object> entry : neocompat$attachments.entrySet()) {
       AttachmentType<?> type = entry.getKey();
-      Codec<?> codec = type.codec();
-      if (codec == null && !type.isValueIoSerializable()) {
+      if (type.serializer() == null) {
         continue;
       }
-      Identifier id = neocompat$idOf(type);
+      net.minecraft.resources.Identifier id = NeoForgeRegistrationBridge.getAttachmentTypeId(type);
       if (id == null) {
         continue;
       }
-      if (child == null) {
-        child = output.child("NeoForgeAttachments");
-      }
-      if (type.isValueIoSerializable()) {
-        ((ValueIOSerializable) entry.getValue()).serialize(child.child(id.getPath()));
-      } else {
-        neocompat$store(child, id.getPath(), codec, entry.getValue());
+      try {
+        var serialized = child.child(id.toString());
+        if (!((cn.neoforged.neoforge.attachment.IAttachmentSerializer) type.serializer()).write(entry.getValue(), serialized)) {
+          child.discard(id.toString());
+        }
+      } catch (Exception exception) {
+        neocompat$LOGGER.error("Failed to serialize data attachment {}. Skipping.", id, exception);
       }
     }
   }
 
   /** 读档时按注册表里的附件类型恢复。 */
   @Inject(method = "load", at = @At("TAIL"))
-  private void neocompat$loadAttachments(ValueInput input, CallbackInfo ci) {
-    input.child("NeoForgeAttachments").ifPresent(child -> {
-      for (Map.Entry<Identifier, AttachmentType<?>> entry : CustomRegistries.values(NeoForgeRegistries.Keys.ATTACHMENT_TYPES).entrySet()) {
-        AttachmentType<?> type = entry.getValue();
-        if (type.isValueIoSerializable()) {
-          String path = entry.getKey().getPath();
-          child.child(path).ifPresent(sub -> {
-            Object created = type.create(this);
-            ((ValueIOSerializable) created).deserialize(sub);
-            neocompat$attachmentMap().put(type, created);
-          });
+  private void neocompat$loadAttachments(net.minecraft.world.level.storage.ValueInput input, CallbackInfo ci) {
+    input.child("neoforge:attachments").ifPresent(child -> {
+      for (var key : child.keySet()) {
+        net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(key);
+        if (id == null) {
           continue;
         }
-        Codec<?> codec = type.codec();
-        if (codec == null) {
+        AttachmentType<?> type = NeoForgeRegistrationBridge.getAttachmentType(id);
+        if (type == null || type.serializer() == null) {
           continue;
         }
-        neocompat$read(child, entry.getKey().getPath(), codec, type);
+        try {
+          Object value = type.serializer().read(this, child.childOrEmpty(key));
+          neocompat$attachmentMap().put(type, value);
+        } catch (Exception exception) {
+          neocompat$LOGGER.error("Failed to deserialize data attachment {}. Skipping.", id, exception);
+        }
       }
     });
   }
 
+  /** 复制实体附件（死亡/转换时由 AttachmentInternals 调用）。 */
   @Unique
-  @Nullable
-  private static Identifier neocompat$idOf(AttachmentType<?> type) {
-    for (Map.Entry<Identifier, AttachmentType<?>> entry : CustomRegistries.values(NeoForgeRegistries.Keys.ATTACHMENT_TYPES).entrySet()) {
-      if (entry.getValue() == type) {
-        return entry.getKey();
+  @SuppressWarnings("unchecked")
+  public void neocompat$copyAttachmentsFrom(Entity from, boolean isDeath) {
+    Map<AttachmentType<?>, Object> source = ((IEntityExtension) from).attachmentMap();
+    if (source.isEmpty()) {
+      return;
+    }
+    for (Map.Entry<AttachmentType<?>, Object> entry : source.entrySet()) {
+      AttachmentType<?> type = entry.getKey();
+      if (isDeath && !type.copyOnDeath()) {
+        continue;
+      }
+      Object copy = AttachmentInternals.copyValue((AttachmentType<Object>) type, (Object) entry.getValue(), this, from.registryAccess());
+      if (copy != null) {
+        neocompat$attachmentMap().put(type, copy);
       }
     }
-    return null;
-  }
-
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  @Unique
-  private static void neocompat$store(ValueOutput output, String key, Codec codec, Object value) {
-    output.store(key, codec, value);
-  }
-
-  @SuppressWarnings({"unchecked", "rawtypes"})
-  @Unique
-  private void neocompat$read(ValueInput input, String key, Codec codec, AttachmentType type) {
-    input.read(key, codec).ifPresent(value -> neocompat$attachmentMap().put(type, value));
   }
 
   /** 当处于收集状态时，把生成的掉落物拦截到集合里而不是直接丢进世界。 */
