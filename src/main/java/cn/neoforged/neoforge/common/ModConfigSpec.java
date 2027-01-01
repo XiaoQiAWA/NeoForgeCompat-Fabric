@@ -416,7 +416,7 @@ public final class ModConfigSpec {
       if (content.isBlank()) {
         return result;
       }
-      // (DeepSeek) 26.4: 解析 TOML 数组时正确处理引号内的逗号，避免将含逗号的字符串错误拆分
+      //  26.4: 解析 TOML 数组时正确处理引号内的逗号，避免将含逗号的字符串错误拆分
       int i = 0;
       while (i < content.length()) {
         while (i < content.length() && (content.charAt(i) == ' ' || content.charAt(i) == ',')) i++;
@@ -429,10 +429,10 @@ public final class ModConfigSpec {
           if (!inQuote && (c == '"' || c == '\'')) {
             inQuote = true;
             quoteChar = c;
-            item.append(c);
           } else if (inQuote && c == quoteChar) {
+            //  26.4: 引号闭合时只结束引号状态、不把引号字符本身存入条目，
+            // 否则读回的字符串会带着字面引号（如 "\"minecraft:x\", \"5\"" 导致解析失败）
             inQuote = false;
-            item.append(c);
           } else if (!inQuote && c == ',') {
             break;
           } else {

@@ -66,7 +66,7 @@ public class RegisterEvent extends Event {
         Registry.register(registry, id, value);
         return;
       } catch (IllegalStateException frozen) {
-        // (DeepSeek) 26.4: 注册表已冻结（fabric-registry-sync 延迟冻结后），
+        //  26.4: 注册表已冻结（fabric-registry-sync 延迟冻结后），
         // 此时重复注册必然失败；记录警告并跳过，避免 duplicate key 崩溃
         LOGGER.warn("Registry {} frozen, skipping registration of {} (already registered or duplicate)", registryKey.identifier(), id);
         return;
