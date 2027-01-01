@@ -1,6 +1,0 @@
-修复运行时崩溃：渲染管线缺少 location 与着色器引用
-
-- NeoForgeRenderPipelines.itemUnlit：Builder.build() 要求先 withLocation()，补充管线 location 设置
-- 着色器引用从不存在的 neoforge:core/item_unlit 改为原版 core/item
-- DataComponentMapBuilderMixin：移除与 fabric-api 冲突的 get() 覆写（fabric-api 已实现 DataComponentGetter）
-- ShulkerMixin：修正 DATA_PEEK_ID @Shadow 字段声明（去除非法 null 初始化）
