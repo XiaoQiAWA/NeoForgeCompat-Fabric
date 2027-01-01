@@ -10,16 +10,15 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
-/** 兼容层：让 {@code DataComponentMap.Builder} 支持读取已设置的组件，供 {@link ModifyDefaultComponentsEvent} 谓词判断。 */
+/**
+ * 兼容层：让 {@code DataComponentMap.Builder} 支持读取已设置的组件，供 {@link ModifyDefaultComponentsEvent} 谓词判断。
+ *
+ * <p>注意：fabric-api 的 DataComponentMapBuilderMixin 已为同一类实现 {@link DataComponentGetter#get}，
+ * 兼容层不再重复覆写该方法（避免 mixin 方法覆盖冲突）。</p>
+ */
 @Mixin(DataComponentMap.Builder.class)
 public abstract class DataComponentMapBuilderMixin implements DataComponentGetter {
   @Shadow
   @Final
   private Reference2ObjectMap<DataComponentType<?>, Object> map;
-
-  @Override
-  @SuppressWarnings("unchecked")
-  public <T> @Nullable T get(DataComponentType<? extends T> type) {
-    return (T) this.map.get(type);
-  }
 }

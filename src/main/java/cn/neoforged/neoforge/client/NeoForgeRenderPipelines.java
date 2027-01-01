@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.pipeline.variant.ItemRenderPipelineVariant;
-import net.minecraft.resources.Identifier;
 import cn.neoforged.api.distmarker.Dist;
 import cn.neoforged.bus.api.SubscribeEvent;
 import cn.neoforged.fml.common.EventBusSubscriber;
@@ -32,7 +31,8 @@ public final class NeoForgeRenderPipelines {
                 "neoforge:item_unlit",
                 parameters -> {
                     RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-                            .withVertexShader(Identifier.parse("neoforge:core/item_unlit"))
+                            // 兼容层：原版 26.4 无 neoforge:core/item_unlit 着色器；用原版 core/item
+                            .withVertexShader("core/item")
                             .withFragmentShader("core/item")
                             .withBindGroupLayout(BindGroupLayouts.LIGHTING)
                             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
@@ -45,6 +45,8 @@ public final class NeoForgeRenderPipelines {
                                 .withShaderDefine("GLINT_SPECIAL")
                                 .withVertexBinding(0, DefaultVertexFormat.ENTITY_GLINT_SPECIAL);
                     }
+                    // 兼容层：Builder.build() 要求先设置 location（原版 finishDynamicPipeline 内部设置）
+                    builder.withLocation("pipeline/neoforge/item_unlit");
                     return builder.build();
                 });
     }

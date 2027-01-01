@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public abstract class ShulkerMixin {
   @Shadow
   @Final
-  protected static final EntityDataAccessor<Byte> DATA_PEEK_ID = null;
+  protected static EntityDataAccessor<Byte> DATA_PEEK_ID;
 
   @Invoker("findAttachableSurface")
   protected abstract Direction neocompat$findAttachableSurface(BlockPos target);
