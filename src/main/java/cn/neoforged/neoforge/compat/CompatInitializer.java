@@ -57,7 +57,11 @@ public final class CompatInitializer implements ModInitializer {
       }
     });
     // 首次数据包加载不会触发 END_DATA_PACK_RELOAD，服务器启动完成时补一次
-    ServerLifecycleEvents.SERVER_STARTED.register(CompatInitializer::reloadDataListeners);
+    ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+      // (DeepSeek) 26.4: 数据组件此时已绑定，执行 enqueueWork 排队的通用初始化任务
+      cn.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.dispatchDeferredWork();
+      reloadDataListeners(server);
+    });
     ServerLifecycleEvents.SERVER_STARTING.register(server -> {
       //  Fabric 没有单独的 about-to-start 回调，服务器 initServer 之前即对应 NeoForge 的 ServerAboutToStartEvent
       NeoForgeRegistrationBridge.post(new cn.neoforged.neoforge.event.server.ServerAboutToStartEvent(server));

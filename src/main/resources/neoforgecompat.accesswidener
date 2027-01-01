@@ -230,6 +230,10 @@ accessible field net/minecraft/core/cauldron/CauldronInteraction$Dispatcher item
 accessible field net/minecraft/core/cauldron/CauldronInteraction$Dispatcher tags Ljava/util/Map;
 
 
+# 无光照物品管线需要访问原版私有的片段常量与 finishDynamicPipeline
+accessible field net/minecraft/client/renderer/pipeline/RenderPipelines MATRICES_FOG_SNIPPET Lcom/mojang/blaze3d/pipeline/RenderPipeline$Snippet;
+accessible method net/minecraft/client/renderer/pipeline/RenderPipelines finishDynamicPipeline (Lcom/mojang/blaze3d/pipeline/RenderPipeline$Builder;Ljava/lang/String;ZLnet/minecraft/client/renderer/oit/OitStage;Ljava/util/function/Consumer;Ljava/util/function/Consumer;Ljava/util/function/Consumer;Ljava/util/function/Consumer;Ljava/lang/String;)Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+
 # 变换向量构建器需要访问 ItemTransform 反序列化器的默认值
 accessible field net/minecraft/client/resources/model/cuboid/ItemTransform$Deserializer DEFAULT_ROTATION Lorg/joml/Vector3fc;
 accessible field net/minecraft/client/resources/model/cuboid/ItemTransform$Deserializer DEFAULT_TRANSLATION Lorg/joml/Vector3fc;

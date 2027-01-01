@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
 import net.minecraft.client.renderer.pipeline.variant.ItemRenderPipelineVariant;
+import net.minecraft.resources.Identifier;
 import cn.neoforged.api.distmarker.Dist;
 import cn.neoforged.bus.api.SubscribeEvent;
 import cn.neoforged.fml.common.EventBusSubscriber;
@@ -19,8 +20,8 @@ import cn.neoforged.neoforge.common.NeoForgeMod;
 /**
  * NeoForge 兼容层：渲染管线。
  *
- * <p>NeoForge 原版通过私有 finishDynamicPipeline 构建无光照物品管线；
- * 原版 26.4 该方法是私有的，兼容层改用公开 dynamicPipeline API。</p>
+ * <p>与 NeoForge 26.4 原版对齐：自带 neoforge:core/item_unlit 顶点着色器，
+ * 通过 finishDynamicPipeline（access widener 已放宽）构建无光照物品管线。</p>
  */
 @EventBusSubscriber(value = Dist.CLIENT, modid = NeoForgeMod.MOD_ID)
 public final class NeoForgeRenderPipelines {
@@ -31,8 +32,7 @@ public final class NeoForgeRenderPipelines {
                 "neoforge:item_unlit",
                 parameters -> {
                     RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-                            // 兼容层：原版 26.4 无 neoforge:core/item_unlit 着色器；用原版 core/item
-                            .withVertexShader("core/item")
+                            .withVertexShader(Identifier.parse("neoforge:core/item_unlit"))
                             .withFragmentShader("core/item")
                             .withBindGroupLayout(BindGroupLayouts.LIGHTING)
                             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
@@ -45,9 +45,22 @@ public final class NeoForgeRenderPipelines {
                                 .withShaderDefine("GLINT_SPECIAL")
                                 .withVertexBinding(0, DefaultVertexFormat.ENTITY_GLINT_SPECIAL);
                     }
-                    // 兼容层：Builder.build() 要求先设置 location（原版 finishDynamicPipeline 内部设置）
-                    builder.withLocation("pipeline/neoforge/item_unlit");
-                    return builder.build();
+                    // 兼容层：原版 finishDynamicPipeline 的 baseName 是 Identifier 补丁重载，
+                    // 这里用 String 版并保留 neoforge/ 路径前缀，postfix 用变体名避免 location 冲突
+                    return RenderPipelines.finishDynamicPipeline(
+                            builder,
+                            "neoforge/item_unlit",
+                            parameters.variant().supportsOit(),
+                            parameters.oitStage(),
+                            nonOitBuilder -> nonOitBuilder
+                                    .withColorTargetState(parameters.variant().nonOitColorTargetState())
+                                    .withDepthStencilState(DepthStencilState.DEFAULT),
+                            null,
+                            null,
+                            colorOutputBuilder -> colorOutputBuilder
+                                    .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+                                    .withBindGroupLayout(BindGroupLayouts.SAMPLER2),
+                            parameters.variant().name());
                 });
     }
 
@@ -58,8 +71,8 @@ public final class NeoForgeRenderPipelines {
             DepthStencilState.DEFAULT,
             EntityRenderPipelineVariant.Lighting.NONE,
             true,
-            false,
-            false,
+            true,
+            true,
             false,
             false,
             false,
